@@ -1,0 +1,1588 @@
+{
+  "version": 1,
+  "meta": {
+    "name": "Proyecto Integrador de Seguridad Cloud — MotorSecure",
+    "student": "Matías Javier Olivares Cordero",
+    "nn": "15",
+    "teacher": "Daniel Ruz Moreno",
+    "company": "Atacama MotorService (caso académico ficticio)",
+    "deadline": "2026-12-10",
+    "site": "https://ti3062-15.pages.dev",
+    "repo": "https://github.com/MatiPium/ti3062-15",
+    "aws": "http://44.217.205.20"
+  },
+  "case": {
+    "context": "Caso académico de un taller mecánico que necesita centralizar clientes, vehículos y órdenes de trabajo. MotorSecure es la aplicación empresarial; el gestor TI3062 es un sistema independiente de planificación y documentación.",
+    "problem": "La gestión dispersa o manual dificulta localizar órdenes, mantener relaciones entre registros y controlar accesos. La exposición directa de una base de datos o la pérdida de información comprometería la operación. Se propone centralizar la gestión con segmentación y controles de seguridad.",
+    "objectives": "General: implementar y validar una solución web segura en AWS Academy. Específicos: registrar y listar clientes, vehículos y órdenes; separar web y BD; aplicar mínimo privilegio, MFA, auditoría y cifrado de respaldos; automatizar recuperación y documentar controles.",
+    "scope": "Incluye aplicación Django, MariaDB, dos EC2, red segmentada, seguridad de SO, respaldo diario, restauración y gestor independiente. Excluye pagos reales, facturación tributaria, datos reales, alta disponibilidad multizona y servicios IAM/CloudTrail restringidos por el laboratorio.",
+    "actors": "Personal del taller: registra y consulta operaciones. Administración: mantiene servicios y accesos. Desarrollo: revisa servicios con privilegios restringidos. Auditoría: verifica trazabilidad. En la evaluación individual Matías asume los tres roles técnicos.",
+    "processes": "Registro de clientes; asociación de vehículos; creación, seguimiento y consulta de órdenes; administración de accesos; auditoría; respaldo y recuperación.",
+    "needs": "Persistencia relacional, acceso web, protección de datos, separación de redes, trazabilidad, recuperación y operación con recursos limitados.",
+    "dependencies": "AWS Academy, conexión SSH, GitHub, Cloudflare Pages, Ubuntu, Django, Nginx, Gunicorn, MariaDB y aplicación TOTP. El gestor debe importar/exportar JSON y generar PDF dinámico.",
+    "limitations": "Laboratorio educativo con presupuesto y permisos limitados. IAM, CloudTrail y cifrado EBS no disponibles según pauta; se aplican controles en SO. Una instancia por capa, sin redundancia; HTTP aún sin TLS; volúmenes LUKS requieren desbloqueo tras reinicio; cron depende de instancia activa y volumen montado. URL de Pages prevista, pendiente de confirmar."
+  },
+  "cloud": {
+    "provider": "aws",
+    "justification": "AWS seleccionado por exigencia de la pauta y disponibilidad de AWS Academy, compatibilidad con RNF-01 a RNF-06 y experiencia operativa. GCP es comparable pero no cumple el entorno académico requerido. Estimaciones propias con tarifas de referencia consultadas el 09/12/2026, sujetas a verificación en calculadoras; no son cotizaciones exportadas.",
+    "w_security": "30",
+    "w_availability": "25",
+    "w_performance": "20",
+    "w_operations": "10",
+    "w_cost": "15"
+  },
+  "build": {
+    "topology": "VPC-15 10.15.0.0/16. subred-publica-15 10.15.1.0/24, RT-PUBLICA-15 local + 0.0.0.0/0 → IGW-15; subred-privada-15 10.15.2.0/24, RT-PRIVADA-15 solo local. web-15 10.15.1.209, EIP 44.217.205.20; bd-15 10.15.2.214 sin IP pública. Ubuntu 24.04.5 LTS, 20 GiB raíz y 5 GiB LUKS por instancia. Proxy temporal Tinyproxy 8888 retirado. Nginx 80 → Gunicorn 127.0.0.1:8000 → Django → MariaDB 3306.",
+    "groups": "sg-web-15: TCP 80/443 desde Internet; 22 solo IP de administración /32. sg-bd-15: TCP 22 y 3306 solo desde sg-web-15. UFW web: 22 desde IP de administración, 80/443; BD: 22/3306 desde 10.15.1.209. Entrada denegada por defecto, salida permitida por host; aislamiento por rutas. Puerto temporal 8888 eliminado.",
+    "hardening": "Grupos administracion, desarrollo, auditoria; usuarios admin15, dev15, audit15; /areas por grupo 2770; /etc/sudoers.d/90-ti3062-15. ED25519; PermitRootLogin no; PasswordAuthentication no; MaxAuthTries 3; ClientAliveInterval 300; ClientAliveCountMax 2; MaxSessions 2; AllowGroups funcionales; TOTP en administracion mediante PAM. ProxyJump con reenvío limitado a BD:22. Auditd /etc/audit/rules.d/99-ti3062.rules. LUKS2 /respaldos en ambos. Ubuntu inicial excluido de SSH al finalizar (validación final reportada).",
+    "availability": "Se eligió una zona común para simplificar latencia y costos en laboratorio; la zona y región reales deben comprobarse en consola (no se recibió el identificador exacto). Una instancia por capa es un punto único de falla; snapshots y restauración mitigan pérdida de datos, no proporcionan alta disponibilidad.",
+    "backup": "bd-15: /usr/local/sbin/respaldo-motorsecure.sh usa mariadb-dump --single-transaction --quick y gzip, comprueba montaje y guarda /respaldos/ti3062_15_FECHA.sql.gz. Cron /etc/cron.d/motorsecure-backup a las 03:00 America/Santiago. Restauración en restauracion_15, sin modificar original. Cuatro snapshots previstos/creación reportada, IDs y estado Completed por corroborar. LUKS requiere apertura manual tras reinicio; cron no escribe en disco raíz si no está montado."
+  },
+  "participants": [
+    {
+      "title": "Matías Javier Olivares Cordero",
+      "roles": "Administración / Desarrollo / Auditoría",
+      "responsibilities": "Planificar, diseñar, desarrollar, implementar, administrar, verificar y documentar la solución de seguridad en infraestructura cloud, incluyendo la aplicación empresarial y los controles NIST.",
+      "id": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5"
+    }
+  ],
+  "milestones": [
+    {
+      "id": "m1",
+      "title": "Planificación y desarrollo",
+      "date": "2026-12-08",
+      "goal": "Definir caso, requisitos, gestor y aplicación local"
+    },
+    {
+      "id": "m2",
+      "title": "Infraestructura y despliegue",
+      "date": "2026-12-09",
+      "goal": "VPC, EC2, MariaDB y aplicación web"
+    },
+    {
+      "id": "m3",
+      "title": "Seguridad, respaldo y validación",
+      "date": "2026-12-09",
+      "goal": "Controles técnicos y pruebas P1–P8"
+    },
+    {
+      "id": "m4",
+      "title": "Entrega y publicación",
+      "date": "2026-12-10",
+      "goal": "JSON, evidencias, PDF dinámico y publicación"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "title": "Diseñar caso y gestor",
+      "milestone": "m1",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Desarrollo",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Gestor HTML creado; versión final utilizada."
+    },
+    {
+      "id": "t2",
+      "title": "Desarrollar MotorSecure local",
+      "milestone": "m1",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Desarrollo",
+      "start": "2026-12-08",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Django y modelos relacionales; arranque local confirmado.",
+      "dependency": "t1"
+    },
+    {
+      "id": "t3",
+      "title": "Crear VPC, subredes, IGW y rutas",
+      "milestone": "m2",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Segmentación pública/privada.",
+      "dependency": "t2"
+    },
+    {
+      "id": "t4",
+      "title": "Crear Security Groups y EC2",
+      "milestone": "m2",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Dos instancias Ubuntu, IP elástica web.",
+      "dependency": "t3"
+    },
+    {
+      "id": "t5",
+      "title": "Configurar SSH y bastión",
+      "milestone": "m2",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "ProxyJump confirmado.",
+      "dependency": "t4"
+    },
+    {
+      "id": "t6",
+      "title": "Instalar y configurar MariaDB",
+      "milestone": "m2",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Proxy temporal retirado; esquema y usuario exclusivo.",
+      "dependency": "t5"
+    },
+    {
+      "id": "t7",
+      "title": "Desplegar Django, Gunicorn y Nginx",
+      "milestone": "m2",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Desarrollo",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Página pública carga según confirmación.",
+      "dependency": "t6"
+    },
+    {
+      "id": "t8",
+      "title": "Configurar UFW, identidades y sudoers",
+      "milestone": "m3",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Bloques ejecutados según estudiante.",
+      "dependency": "t7"
+    },
+    {
+      "id": "t9",
+      "title": "Configurar SSH ED25519 y MFA",
+      "milestone": "m3",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Acceso a ambas cuentas confirmado; validación final reportada.",
+      "dependency": "t8"
+    },
+    {
+      "id": "t10",
+      "title": "Configurar auditoría Auditd",
+      "milestone": "m3",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Auditoría",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Reglas y servicio configurados según confirmación.",
+      "dependency": "t9"
+    },
+    {
+      "id": "t11",
+      "title": "Configurar LUKS y respaldo cron",
+      "milestone": "m3",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Volúmenes de 5 GiB y respaldo diario según confirmación.",
+      "dependency": "t10"
+    },
+    {
+      "id": "t12",
+      "title": "Restaurar respaldo y crear snapshots",
+      "milestone": "m3",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Administración",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Bloques reportados completados; capturas y estados AWS por adjuntar.",
+      "dependency": "t11"
+    },
+    {
+      "id": "t13",
+      "title": "Ejecutar pruebas P1–P8",
+      "milestone": "m3",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Auditoría",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "state": "Completada",
+      "notes": "Estudiante confirma ejecución sin errores; adjuntar resultados originales.",
+      "dependency": "t12"
+    },
+    {
+      "id": "t14",
+      "title": "Completar gestor y exportar JSON",
+      "milestone": "m4",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Desarrollo",
+      "start": "2026-12-09",
+      "end": "2026-12-10",
+      "state": "En curso",
+      "notes": "Datos estructurados; faltan evidencias.",
+      "dependency": "t13"
+    },
+    {
+      "id": "t15",
+      "title": "Publicar Pages y verificar PDF",
+      "milestone": "m4",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Desarrollo",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "state": "Pendiente",
+      "notes": "URL prevista; importación y PDF en defensa.",
+      "dependency": "t14"
+    },
+    {
+      "id": "t16",
+      "title": "Completar historial Git y revisar entrega",
+      "milestone": "m4",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "role": "Auditoría",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "state": "Pendiente",
+      "notes": "Mínimo 15 commits auténticos en tres fechas distintas; comprobar historial.",
+      "dependency": "t15"
+    }
+  ],
+  "features": [
+    {
+      "id": "f1",
+      "title": "Gestión de clientes y vehículos",
+      "description": "Relación cliente–vehículo con identificadores y validación."
+    },
+    {
+      "id": "f2",
+      "title": "Órdenes de trabajo",
+      "description": "Relación vehículo–orden, estado, fecha, descripción y costo CLP."
+    },
+    {
+      "id": "f3",
+      "title": "Acceso autenticado y trazabilidad",
+      "description": "Inicio de sesión, permisos de Django y modelo Evento. Activación de roles de aplicación por comprobar."
+    },
+    {
+      "id": "f4",
+      "title": "Separación web/BD",
+      "description": "Solo web público; MariaDB en subred aislada con usuario restringido."
+    },
+    {
+      "id": "f5",
+      "title": "Respaldo y recuperación",
+      "description": "LUKS, cron diario, restauración independiente y snapshots."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "RF-01",
+      "code": "RF-01",
+      "title": "Registrar y listar clientes",
+      "scope": "Funcionalidad",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "Crear y consultar clientes persistidos.",
+      "justification": "Centralizar información del taller.",
+      "acceptance": "P1: registrar cliente ficticio y verlo en listado."
+    },
+    {
+      "id": "RF-02",
+      "code": "RF-02",
+      "title": "Registrar vehículos relacionados",
+      "scope": "Funcionalidad",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "Asociar cada vehículo a un cliente y listar registros.",
+      "justification": "Mantener relación de propiedad.",
+      "acceptance": "P1: crear vehículo asociado y consultar."
+    },
+    {
+      "id": "RF-03",
+      "code": "RF-03",
+      "title": "Gestionar órdenes de trabajo",
+      "scope": "Funcionalidad",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "Registrar órdenes vinculadas a vehículos, estados y costos.",
+      "justification": "Trazabilidad del servicio.",
+      "acceptance": "P1: crear orden y verificar listado."
+    },
+    {
+      "id": "RF-04",
+      "code": "RF-04",
+      "title": "Autenticar y consultar datos",
+      "scope": "Funcionalidad",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "Acceder a la aplicación mediante sesión y consultar datos desde MariaDB.",
+      "justification": "Controlar acceso y persistencia.",
+      "acceptance": "P1/P3: inicio de sesión y consulta de tablas."
+    },
+    {
+      "id": "RNF-01",
+      "code": "RNF-01",
+      "title": "Segmentación y aislamiento",
+      "scope": "Seguridad",
+      "priority": "Crítica",
+      "state": "Implementado",
+      "description": "BD privada sin IP pública ni ruta a Internet; SG con origen web.",
+      "justification": "Reducir superficie de ataque.",
+      "acceptance": "P2/P4: puerto externo inaccesible y salida fallida."
+    },
+    {
+      "id": "RNF-02",
+      "code": "RNF-02",
+      "title": "Mínimo privilegio",
+      "scope": "Seguridad",
+      "priority": "Crítica",
+      "state": "Implementado",
+      "description": "Cuenta exclusiva MariaDB y Sudoers específicos.",
+      "justification": "Restringir acceso y modificaciones.",
+      "acceptance": "P3/P7: acceso autorizado y sudo no autorizado rechazado."
+    },
+    {
+      "id": "RNF-03",
+      "code": "RNF-03",
+      "title": "SSH seguro y MFA",
+      "scope": "Seguridad",
+      "priority": "Crítica",
+      "state": "Implementado",
+      "description": "Llaves ED25519, root y contraseña deshabilitados, TOTP para administración.",
+      "justification": "Evitar acceso por credenciales robadas.",
+      "acceptance": "P5/P6: rechazo sin método requerido."
+    },
+    {
+      "id": "RNF-04",
+      "code": "RNF-04",
+      "title": "Cifrado de respaldos",
+      "scope": "Seguridad",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "LUKS2 en volumen dedicado de ambas instancias.",
+      "justification": "Proteger datos en reposo.",
+      "acceptance": "P8: dispositivo cerrado no se monta en claro."
+    },
+    {
+      "id": "RNF-05",
+      "code": "RNF-05",
+      "title": "Continuidad y recuperación",
+      "scope": "Disponibilidad",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "Respaldo diario cron, restauración y snapshots.",
+      "justification": "Recuperar datos frente a errores.",
+      "acceptance": "Restaurar en esquema independiente y comparar tablas/registros."
+    },
+    {
+      "id": "RNF-06",
+      "code": "RNF-06",
+      "title": "Auditoría de seguridad",
+      "scope": "Auditoría",
+      "priority": "Alta",
+      "state": "Implementado",
+      "description": "Auditd para sudo, identidades, sudoers y SSH.",
+      "justification": "Trazabilidad de cambios y rechazos.",
+      "acceptance": "P7: consultar auditd y journal."
+    },
+    {
+      "id": "RNF-07",
+      "code": "RNF-07",
+      "title": "Rendimiento académico",
+      "scope": "Rendimiento",
+      "priority": "Media",
+      "state": "En curso",
+      "description": "Aplicación responde con dos instancias pequeñas y Gunicorn de dos workers.",
+      "justification": "Operar con presupuesto limitado.",
+      "acceptance": "Página accesible y operaciones funcionales; medir latencia bajo carga como mejora."
+    },
+    {
+      "id": "RNF-08",
+      "code": "RNF-08",
+      "title": "Gestión y portabilidad",
+      "scope": "Mantenibilidad",
+      "priority": "Alta",
+      "state": "En curso",
+      "description": "Gestor con persistencia, JSON y PDF dinámico.",
+      "justification": "Facilitar entrega y defensa.",
+      "acceptance": "Importar JSON y regenerar PDF tras modificar un campo."
+    }
+  ],
+  "providers": [
+    {
+      "id": "aws",
+      "title": "Amazon Web Services (AWS)",
+      "service": "EC2 t3.micro, VPC, Security Groups, EBS gp3, snapshots, Elastic IP",
+      "cost": "Estimación comercial de referencia, no factura: 2×730×0,0104 + 50×0,08 + 50×0,05 + 730×0,005.",
+      "monthly": "25.33",
+      "region": "us-east-1 (región de referencia para cotización)",
+      "compute": "2 Linux t3.micro; 2 vCPU, 1 GiB RAM por instancia",
+      "storage": "50 GiB gp3 total y supuesto de 50 GiB de snapshots facturados",
+      "extras": "Sin NAT permanente, sin balanceador ni RDS. Excluye impuestos, créditos de CPU excedentes y tráfico facturable. AWS Academy: saldo educativo, no costo comercial directo equivalente. Fuentes: https://aws.amazon.com/ec2/instance-types/t3/ ; https://aws.amazon.com/ebs/pricing/ ; https://aws.amazon.com/vpc/pricing/ . Confirmar en calculadora oficial.",
+      "source": "https://calculator.aws/",
+      "security": "SG con referencias entre grupos, VPC privada y controles de SO.",
+      "availability": "Zonas múltiples disponibles; el laboratorio usa dos VM sin redundancia.",
+      "benefits": "Alineación con pauta, experiencia previa y AWS Academy.",
+      "limits": "Permisos IAM/CloudTrail/EBS restringidos; recursos pequeños.",
+      "risks": "Presupuesto limitado, detenciones y dependencia de una VM por capa.",
+      "scoreReason": "Valoración cualitativa propia 1–5, no benchmark: seguridad 4 por segmentación; disponibilidad 3 por diseño de una VM por capa; rendimiento 3 por recursos pequeños; operación 4 por experiencia y laboratorio.",
+      "currency": "USD",
+      "estimateDate": "2026-12-09",
+      "hours": "730",
+      "transfer": "0 GiB de salida facturable supuesto para comparación; tráfico real no medido",
+      "score_security": "4",
+      "score_availability": "3",
+      "score_performance": "3",
+      "score_operations": "4"
+    },
+    {
+      "id": "gcp",
+      "title": "Google Cloud Platform (GCP)",
+      "service": "Compute Engine e2-micro, VPC, reglas firewall, Persistent Disk Balanced, snapshots, IPv4 externa",
+      "cost": "Estimación comercial aproximada: 2×730×0,008376 + 50×0,10 + 50×0,065 + 730×0,005.",
+      "monthly": "24.13",
+      "region": "us-central1 (referencia comercial)",
+      "compute": "2 Linux e2-micro; 2 vCPU compartidas, 1 GB RAM por instancia; no equivalencia exacta de CPU",
+      "storage": "50 GiB Balanced PD y supuesto de 50 GiB snapshots facturados",
+      "extras": "Sin Cloud NAT permanente, sin balanceador. Excluye impuestos, free tier, transferencia facturable y descuentos. Tarifas de referencia: https://cloud.google.com/products/compute/pricing/general-purpose ; https://cloud.google.com/products/block-storage ; https://cloud.google.com/vpc/network-pricing . Confirmar en calculadora oficial.",
+      "source": "https://cloud.google.com/products/calculator",
+      "security": "VPC, firewall por etiquetas/cuentas de servicio; controles Linux equivalentes.",
+      "availability": "Zonas y snapshots disponibles; comparación con una VM por capa.",
+      "benefits": "Servicios equivalentes, precio ilustrativo competitivo.",
+      "limits": "CPU compartida, aprendizaje y adaptación de red; no cumple elección AWS Academy.",
+      "risks": "Migración, curva de aprendizaje y variación de costos.",
+      "scoreReason": "Valoración cualitativa propia, no benchmark: seguridad 4; disponibilidad 3; rendimiento 3; operación 3 por falta de experiencia y desalineación con laboratorio.",
+      "currency": "USD",
+      "estimateDate": "2026-12-09",
+      "hours": "730",
+      "transfer": "0 GiB de salida facturable supuesto para comparación; tráfico real no medido",
+      "score_security": "4",
+      "score_availability": "3",
+      "score_performance": "3",
+      "score_operations": "3"
+    }
+  ],
+  "controls": [
+    {
+      "id": "AC-6",
+      "code": "AC-6",
+      "title": "Mínimo privilegio",
+      "layer": "Identidad",
+      "component": "MariaDB y sudoers",
+      "requirement": "RNF-02",
+      "state": "Implementado",
+      "risk": "Privilegios excesivos",
+      "reason": "Cuenta exclusiva restringida y comandos sudo específicos.",
+      "configuration": "GRANT SELECT, INSERT, UPDATE, DELETE; /etc/sudoers.d/90-ti3062-15",
+      "scope": "P3/P7; revisar permisos",
+      "confidentiality": "Limita lectura",
+      "integrity": "Limita cambios",
+      "availability": "Reduce fallas por privilegios",
+      "limitations": "Administración conserva sudo completo; revisar permisos periódicamente.",
+      "residualRisk": "r7"
+    },
+    {
+      "id": "IA-2(1)",
+      "code": "IA-2(1)",
+      "title": "Autenticación multifactor para cuentas privilegiadas",
+      "layer": "Identidad",
+      "component": "SSH admin15 en ambas EC2",
+      "requirement": "RNF-03",
+      "state": "Implementado",
+      "risk": "Robo de llave",
+      "reason": "Exige llave y TOTP.",
+      "configuration": "PAM pam_google_authenticator; AuthenticationMethods publickey,keyboard-interactive:pam",
+      "scope": "P5/P6",
+      "confidentiality": "Reduce accesos indebidos",
+      "integrity": "Protege cambios administrativos",
+      "availability": "Recuperación ante pérdida de TOTP necesaria",
+      "limitations": "TOTP no resistente a phishing; códigos de recuperación protegidos.",
+      "residualRisk": "r5"
+    },
+    {
+      "id": "SC-7",
+      "code": "SC-7",
+      "title": "Protección de límites",
+      "layer": "Red",
+      "component": "VPC, rutas, SG y UFW",
+      "requirement": "RNF-01",
+      "state": "Implementado",
+      "risk": "Exposición de BD",
+      "reason": "Separa redes y restringe puertos.",
+      "configuration": "RT privada solo local; SG BD desde SG web; UFW",
+      "scope": "P2/P4",
+      "confidentiality": "Protege BD",
+      "integrity": "Reduce conexiones no autorizadas",
+      "availability": "Mantiene acceso web selectivo",
+      "limitations": "Una sola VM web; sin WAF."
+    },
+    {
+      "id": "SC-28",
+      "code": "SC-28",
+      "title": "Protección de información en reposo",
+      "layer": "Aplicación",
+      "component": "Volúmenes LUKS de respaldos",
+      "requirement": "RNF-04",
+      "state": "Implementado",
+      "risk": "Lectura de respaldos",
+      "reason": "Cifra volúmenes dedicados.",
+      "configuration": "cryptsetup luksFormat --type luks2; /respaldos",
+      "scope": "P8",
+      "confidentiality": "Protege respaldo cerrado",
+      "integrity": "Reduce exposición, no garantiza integridad por sí solo",
+      "availability": "Requiere desbloqueo",
+      "limitations": "Raíz y datos vivos de MariaDB no cifrados por este mecanismo.",
+      "residualRisk": "r4"
+    },
+    {
+      "id": "AU-12",
+      "code": "AU-12",
+      "title": "Generación de registros de auditoría",
+      "layer": "Identidad",
+      "component": "Auditd y journal en ambas EC2",
+      "requirement": "RNF-06",
+      "state": "Implementado",
+      "risk": "Falta de trazabilidad",
+      "reason": "Registra eventos sensibles.",
+      "configuration": "/etc/audit/rules.d/99-ti3062.rules",
+      "scope": "P7; ausearch y journalctl",
+      "confidentiality": "Registra intentos de acceso",
+      "integrity": "Detecta cambios sensibles",
+      "availability": "Facilita diagnóstico",
+      "limitations": "Registros locales; falta centralización.",
+      "residualRisk": "r6"
+    },
+    {
+      "id": "CP-9",
+      "code": "CP-9",
+      "title": "Respaldo del sistema",
+      "layer": "Aplicación",
+      "component": "MariaDB y LUKS",
+      "requirement": "RNF-05",
+      "state": "Implementado",
+      "risk": "Pérdida de datos",
+      "reason": "Respaldo lógico periódico.",
+      "configuration": "cron 03:00; mariadb-dump y gzip",
+      "scope": "Restauración en esquema separado",
+      "confidentiality": "Respaldo cifrado",
+      "integrity": "Verificación gzip y restauración",
+      "availability": "Permite recuperar información",
+      "limitations": "Depende de EC2 activa y LUKS montado.",
+      "residualRisk": "r3"
+    },
+    {
+      "id": "CP-10",
+      "code": "CP-10",
+      "title": "Recuperación y reconstitución del sistema",
+      "layer": "Proveedor",
+      "component": "Snapshots EBS y restauración",
+      "requirement": "RNF-05",
+      "state": "Implementado",
+      "risk": "Interrupción del servicio",
+      "reason": "Copia de volúmenes y prueba de restauración.",
+      "configuration": "4 snapshots de discos raíz y LUKS; restauracion_15",
+      "scope": "Comprobar tablas y estado Completed",
+      "confidentiality": "Resguardar snapshots y acceso",
+      "integrity": "Verificar datos restaurados",
+      "availability": "Recuperación sin HA",
+      "limitations": "No se midieron RTO/RPO reales.",
+      "residualRisk": "r2"
+    },
+    {
+      "id": "AC-3",
+      "code": "AC-3",
+      "title": "Aplicación de control de acceso",
+      "layer": "Aplicación",
+      "component": "Django y autenticación de usuarios",
+      "requirement": "RF-04",
+      "state": "Parcialmente implementado",
+      "risk": "Acceso no autorizado",
+      "reason": "Sesiones y permisos del framework; cuenta BD restringida.",
+      "configuration": "Django auth; configuración de secretos fuera de código",
+      "scope": "P1/P3",
+      "confidentiality": "Control de lectura",
+      "integrity": "Control de escritura",
+      "availability": "Mantiene servicio para autorizados",
+      "limitations": "HTTP sin TLS y roles de aplicación por verificar.",
+      "residualRisk": "r1"
+    }
+  ],
+  "log": [
+    {
+      "id": "l1",
+      "title": "VPC y subredes",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Topología",
+      "component": "VPC-15",
+      "task": "t3",
+      "control": "SC-7",
+      "command": "VPC → Subredes; CIDR 10.15.0.0/16, 10.15.1.0/24, 10.15.2.0/24",
+      "reason": "Segmentar aplicación y BD",
+      "result": "Creación confirmada."
+    },
+    {
+      "id": "l2",
+      "title": "IGW y tablas de rutas",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Topología",
+      "component": "IGW-15, RT-PUBLICA-15, RT-PRIVADA-15",
+      "task": "t3",
+      "control": "SC-7",
+      "command": "Ruta pública 0.0.0.0/0 → IGW; privada solo local",
+      "reason": "Aislar BD",
+      "result": "Configuración confirmada; P4 mostró 100% pérdida y curl timeout."
+    },
+    {
+      "id": "l3",
+      "title": "Security Groups",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Security Groups",
+      "component": "sg-web-15, sg-bd-15",
+      "task": "t4",
+      "control": "SC-7",
+      "command": "Reglas TCP 80/443, 22 /32; BD 22/3306 desde SG web",
+      "reason": "Reducir exposición",
+      "result": "Grupos creados; proxy temporal retirado."
+    },
+    {
+      "id": "l4",
+      "title": "EC2 e IP elástica",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Topología",
+      "component": "web-15, bd-15",
+      "task": "t4",
+      "control": "SC-7",
+      "command": "EC2 Ubuntu; lsblk; ip -br a; lsb_release -a",
+      "reason": "Separar capas",
+      "result": "Ambas Ubuntu 24.04.5; 20G+5G y 909 MiB; SSH operativo."
+    },
+    {
+      "id": "l5",
+      "title": "SSH bastión",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Endurecimiento",
+      "component": "web-15 → bd-15",
+      "task": "t5",
+      "control": "IA-2(1)",
+      "command": "~/.ssh/config: ProxyJump web-15 inicialmente; web-jump15 final",
+      "reason": "Evitar IP pública en BD",
+      "result": "Conexión privada confirmada."
+    },
+    {
+      "id": "l6",
+      "title": "Proxy temporal e instalación MariaDB",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Aplicación",
+      "component": "web-15 y bd-15",
+      "task": "t6",
+      "control": "SC-7",
+      "command": "Tinyproxy 8888 limitado a BD; apt install mariadb-server; eliminar 99proxy, detener tinyproxy y quitar regla",
+      "reason": "Instalar sin NAT permanente",
+      "result": "MariaDB 10.11.14 confirmada; eliminación proxy confirmada."
+    },
+    {
+      "id": "l7",
+      "title": "Esquema y usuario exclusivo",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Aplicación",
+      "component": "bd-15",
+      "task": "t6",
+      "control": "AC-6",
+      "command": "99-motorsecure.cnf bind-address=10.15.2.214; CREATE DATABASE ti3062_15; GRANT limitado; REVOKE DDL posterior",
+      "reason": "Mínimo privilegio",
+      "result": "SHOW DATABASES y usuario exclusivo observados; revocación reportada."
+    },
+    {
+      "id": "l8",
+      "title": "Despliegue MotorSecure",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Aplicación",
+      "component": "web-15",
+      "task": "t7",
+      "control": "AC-3",
+      "command": "/srv/motorsecure; settings_aws.py; migrate; collectstatic; motorsecure.service; nginx sites-available/motorsecure",
+      "reason": "Publicar aplicación dinámica",
+      "result": "Página carga según estudiante; secreto en /etc/motorsecure/config.json, no publicado."
+    },
+    {
+      "id": "l9",
+      "title": "Firewall UFW",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Endurecimiento",
+      "component": "Ambas EC2",
+      "task": "t8",
+      "control": "SC-7",
+      "command": "ufw default deny incoming; ufw allow reglas específicas; ufw --force enable",
+      "reason": "Defensa en profundidad",
+      "result": "Bloques reportados sin error."
+    },
+    {
+      "id": "l10",
+      "title": "Identidades y Sudoers",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Endurecimiento",
+      "component": "Ambas EC2",
+      "task": "t8",
+      "control": "AC-6",
+      "command": "groupadd; useradd; install -d -m 2770; visudo -c",
+      "reason": "Separar funciones",
+      "result": "Creación y configuración reportadas."
+    },
+    {
+      "id": "l11",
+      "title": "SSH y MFA",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Endurecimiento",
+      "component": "Ambas EC2",
+      "task": "t9",
+      "control": "IA-2(1)",
+      "command": "00-ti3062.conf; /etc/pam.d/sshd; google-authenticator; sshd -t; reload ssh",
+      "reason": "Requerir TOTP para administrador",
+      "result": "Acceso a ambos servidores confirmado tras corregir authorized_keys; pruebas finales reportadas."
+    },
+    {
+      "id": "l12",
+      "title": "Auditd",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Endurecimiento",
+      "component": "Ambas EC2",
+      "task": "t10",
+      "control": "AU-12",
+      "command": "/etc/audit/rules.d/99-ti3062.rules; augenrules --load; auditctl -l",
+      "reason": "Registrar actividad sensible",
+      "result": "Ejecución reportada."
+    },
+    {
+      "id": "l13",
+      "title": "Cifrado LUKS",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Respaldo",
+      "component": "Ambas EC2",
+      "task": "t11",
+      "control": "SC-28",
+      "command": "cryptsetup luksFormat --type luks2; open respaldos15; mkfs.ext4; mount /respaldos",
+      "reason": "Proteger respaldos",
+      "result": "Formato inicialmente abortado por yes minúscula; corregido con YES; completado según usuario."
+    },
+    {
+      "id": "l14",
+      "title": "Respaldo automatizado",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Respaldo",
+      "component": "bd-15",
+      "task": "t11",
+      "control": "CP-9",
+      "command": "/usr/local/sbin/respaldo-motorsecure.sh; /etc/cron.d/motorsecure-backup; 0 3 * * *",
+      "reason": "Recuperación diaria",
+      "result": "Bloque reportado ejecutado; no se adjuntó listado de archivos."
+    },
+    {
+      "id": "l15",
+      "title": "Restauración independiente",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Restauración",
+      "component": "bd-15",
+      "task": "t12",
+      "control": "CP-10",
+      "command": "gzip -t; CREATE DATABASE restauracion_15; gzip -dc ... | mariadb restauracion_15",
+      "reason": "Validar recuperabilidad",
+      "result": "Ejecución reportada; conteos originales pendientes de adjuntar."
+    },
+    {
+      "id": "l16",
+      "title": "Snapshots EBS",
+      "date": "2026-12-09",
+      "owner": "Matías Javier Olivares Cordero",
+      "category": "Snapshots",
+      "component": "Ambas EC2",
+      "task": "t12",
+      "control": "CP-10",
+      "command": "EC2 → Volúmenes → Crear instantánea para 4 discos",
+      "reason": "Recuperación de volúmenes",
+      "result": "Creación reportada por avance; confirmar IDs y estado Completed."
+    }
+  ],
+  "evidence": [],
+  "tests": [
+    {
+      "id": "P1",
+      "code": "P1",
+      "title": "Acceso a la aplicación desde Internet",
+      "objective": "Comprobar el acceso y las operaciones del caso.",
+      "expected": "La aplicación carga por HTTP/HTTPS, inserta y lista los datos.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "Internet / navegador",
+      "command": "Registrar cliente ficticio, vehículo asociado y orden; consultar listados.",
+      "actual": "Página pública carga confirmado; estudiante informa ejecución de todos los bloques sin errores. No se recibieron registros concretos.",
+      "interpretation": "La carga está confirmada; adjuntar inserción y listado antes de aprobar formalmente.",
+      "requirement": "RF-01",
+      "control": "AC-3"
+    },
+    {
+      "id": "P2",
+      "code": "P2",
+      "title": "Acceso exterior a la base de datos",
+      "objective": "Verificar el aislamiento de la instancia privada.",
+      "expected": "La base de datos carece de IP pública y no es accesible desde el exterior.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "Windows / AWS",
+      "command": "nmap -sT -Pn -p 22,3306 --host-timeout 30s 10.15.2.214; nmap -sT -Pn -p 22,80,443,3306 44.217.205.20; revisar ausencia de IPv4 pública.",
+      "actual": "Nmap inicialmente no instalado; luego estudiante reportó ejecución sin errores. BD privada según configuración; salida exacta de escaneo no recibida.",
+      "interpretation": "El escaneo externo de IP privada no es suficiente por sí solo; contrastar con consola AWS.",
+      "requirement": "RNF-01",
+      "control": "SC-7"
+    },
+    {
+      "id": "P3",
+      "code": "P3",
+      "title": "Conexión web a la base de datos",
+      "objective": "Verificar el acceso con el usuario exclusivo de la aplicación.",
+      "expected": "La conexión con el usuario de aplicación funciona desde web-NN.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "web-15 → bd-15",
+      "command": "mariadb -h 10.15.2.214 -u motorsecure15 -p ti3062_15 -e \"SELECT DATABASE(), CURRENT_USER(), @@hostname; SHOW TABLES;\"",
+      "actual": "Aplicación desplegada con MariaDB y página funcional; prueba final reportada sin errores; salida SQL remota no adjunta.",
+      "interpretation": "Confirmar usuario, host y tablas con captura.",
+      "requirement": "RNF-02",
+      "control": "AC-6"
+    },
+    {
+      "id": "P4",
+      "code": "P4",
+      "title": "Salida a Internet de la base de datos",
+      "objective": "Verificar el aislamiento de salida de bd-NN.",
+      "expected": "La prueba de salida a Internet falla.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "bd-15",
+      "command": "ping -c 4 -W 2 8.8.8.8; curl -I --max-time 10 https://ubuntu.com",
+      "actual": "Salida observada: ping 4 enviados, 0 recibidos, 100% pérdida; curl timeout 10001 ms. Proxy retirado confirmado y prueba final reportada.",
+      "interpretation": "Compatible con ausencia de ruta a Internet; falta captura vinculada.",
+      "requirement": "RNF-01",
+      "control": "SC-7"
+    },
+    {
+      "id": "P5",
+      "code": "P5",
+      "title": "SSH mediante contraseña o como root",
+      "objective": "Verificar el rechazo de los métodos de acceso inseguros en ambas instancias.",
+      "expected": "El acceso por contraseña y el acceso como root son rechazados.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "Windows → ambas EC2",
+      "command": "ssh -o PubkeyAuthentication=no -o KbdInteractiveAuthentication=no -o PreferredAuthentications=password admin15@44.217.205.20; prueba root y repetir con ProxyJump.",
+      "actual": "Estudiante reporta ejecución sin errores; salida exacta de rechazo no adjunta.",
+      "interpretation": "Confirmar rechazo por contraseña y root en ambos servidores.",
+      "requirement": "RNF-03",
+      "control": "IA-2(1)"
+    },
+    {
+      "id": "P6",
+      "code": "P6",
+      "title": "SSH administrativo sin TOTP",
+      "objective": "Comprobar que el administrador no puede ingresar solo con su llave SSH.",
+      "expected": "El acceso sin TOTP válido se rechaza; con llave y TOTP válido funciona.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "Windows → ambas EC2",
+      "command": "ssh -v -o KbdInteractiveAuthentication=no web-admin15; ssh -v -o KbdInteractiveAuthentication=no bd-admin15; probar acceso normal con TOTP.",
+      "actual": "Acceso a ambos servidores confirmado; prueba final reportada; no se recibió salida del intento sin TOTP.",
+      "interpretation": "Confirmar rechazo sin TOTP y aceptación con TOTP, ocultando códigos.",
+      "requirement": "RNF-03",
+      "control": "IA-2(1)"
+    },
+    {
+      "id": "P7",
+      "code": "P7",
+      "title": "Comando no autorizado en sudoers",
+      "objective": "Verificar mínimo privilegio y trazabilidad de operaciones denegadas.",
+      "expected": "El comando no autorizado se deniega y queda registrado en auditd.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "dev15 / ambas EC2",
+      "command": "sudo -n /usr/bin/id; sudo ausearch -k sudo_exec -ts recent -i; journalctl -t sudo",
+      "actual": "Bloques reportados ejecutados; salida de denegación y registro pendiente de adjuntar.",
+      "interpretation": "Comprobar correlación entre intento denegado y evento de auditoría.",
+      "requirement": "RNF-06",
+      "control": "AU-12"
+    },
+    {
+      "id": "P8",
+      "code": "P8",
+      "title": "Lectura del volumen LUKS cerrado",
+      "objective": "Comprobar la protección de los respaldos mientras el volumen cifrado permanece cerrado.",
+      "expected": "Los datos en claro no son accesibles; al reabrir el volumen los respaldos siguen disponibles.",
+      "state": "Pendiente",
+      "date": "2026-12-09",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "environment": "Ambas EC2",
+      "command": "cryptsetup status respaldos15; umount /respaldos; cryptsetup close respaldos15; blkid -p /dev/nvme1n1; mount -o ro ...; reabrir y montar",
+      "actual": "Bloque reportado ejecutado; salida exacta de volumen cerrado pendiente de adjuntar.",
+      "interpretation": "Validar tipo crypto_LUKS y error de montaje en claro, luego reabrir.",
+      "requirement": "RNF-04",
+      "control": "SC-28"
+    }
+  ],
+  "findings": [
+    {
+      "id": "h1",
+      "title": "Error de sintaxis de Tinyproxy",
+      "class": "Falla",
+      "requirement": "RNF-01",
+      "control": "SC-7",
+      "date": "2026-12-09",
+      "component": "web-15",
+      "description": "Servicio falló por línea 58 con texto nyproxy fuera de comentario.",
+      "cause": "Edición manual dividió una línea.",
+      "correction": "Restaurar .bak, generar reglas con tee y reiniciar.",
+      "state": "Corregido",
+      "retestResult": "Servicio operativo confirmado; proxy eliminado."
+    },
+    {
+      "id": "h2",
+      "title": "Llaves SSH rechazadas",
+      "class": "Falla",
+      "requirement": "RNF-03",
+      "control": "IA-2(1)",
+      "date": "2026-12-09",
+      "component": "Windows / EC2",
+      "description": "Permission denied (publickey) y permisos de PEM demasiado abiertos durante configuración.",
+      "cause": "ACL Windows o instalación de authorized_keys.",
+      "correction": "Restringir ACL con icacls y reinstalar llaves públicas con permisos 700/600.",
+      "state": "Corregido",
+      "retestResult": "Acceso a ambos servidores confirmado."
+    },
+    {
+      "id": "h3",
+      "title": "Aislamiento de BD",
+      "class": "Comportamiento esperado",
+      "requirement": "RNF-01",
+      "control": "SC-7",
+      "date": "2026-12-09",
+      "component": "bd-15",
+      "description": "Ping exterior 100% pérdida y curl timeout.",
+      "cause": "Subred privada sin salida directa.",
+      "correction": "Mantener tabla privada y eliminar proxy temporal.",
+      "state": "Cerrado",
+      "retestResult": "Proxy y regla 8888 retirados según confirmación."
+    },
+    {
+      "id": "h4",
+      "title": "Confirmación LUKS en minúsculas",
+      "class": "Falla",
+      "requirement": "RNF-04",
+      "control": "SC-28",
+      "date": "2026-12-09",
+      "component": "bd-15",
+      "description": "Operation aborted al escribir yes.",
+      "cause": "Cryptsetup requiere YES literal.",
+      "correction": "Verificar disco vacío y repetir con YES.",
+      "state": "Corregido",
+      "retestResult": "Estudiante confirma finalización."
+    },
+    {
+      "id": "h5",
+      "title": "HTTP sin TLS",
+      "class": "Riesgo",
+      "requirement": "RF-04",
+      "control": "AC-3",
+      "date": "2026-12-09",
+      "component": "web-15",
+      "description": "Aplicación carga por HTTP, sin evidencia de HTTPS activo.",
+      "cause": "No se configuró certificado en despliegue.",
+      "correction": "Agregar TLS; limitar uso a datos ficticios mientras tanto.",
+      "state": "Abierto",
+      "retestResult": "Pendiente."
+    },
+    {
+      "id": "h6",
+      "title": "Nmap no reconocido",
+      "class": "Falla",
+      "requirement": "RNF-01",
+      "control": "SC-7",
+      "date": "2026-12-09",
+      "component": "Windows",
+      "description": "PowerShell no reconoce nmap.",
+      "cause": "Herramienta ausente o PATH no actualizado.",
+      "correction": "Instalar Nmap y repetir prueba.",
+      "state": "Corregido",
+      "retestResult": "Estudiante informa ejecución de todos los bloques sin errores; salida no adjunta."
+    }
+  ],
+  "cia": [
+    {
+      "id": "cia1",
+      "title": "Confidencialidad",
+      "control": "SC-7",
+      "asset": "BD y respaldos",
+      "risk": "r4",
+      "description": "Segmentación, mínimo privilegio, TOTP y LUKS reducen acceso indebido; P2, P4, P6 y P8.",
+      "limitations": "HTTP sin TLS y disco raíz sin cifrado."
+    },
+    {
+      "id": "cia2",
+      "title": "Integridad",
+      "control": "AC-6",
+      "asset": "Registros de clientes, vehículos y órdenes",
+      "risk": "r7",
+      "description": "Relaciones Django/MariaDB, permisos restringidos y auditoría de cambios; P3/P7.",
+      "limitations": "No se realizó prueba de integridad criptográfica de datos vivos."
+    },
+    {
+      "id": "cia3",
+      "title": "Disponibilidad",
+      "control": "CP-9",
+      "asset": "MotorSecure y MariaDB",
+      "risk": "r2",
+      "description": "Respaldos diarios, restauración y snapshots permiten recuperación; P1 y prueba de restauración.",
+      "limitations": "Sin redundancia; cron depende de laboratorio y montaje."
+    }
+  ],
+  "risks": [
+    {
+      "id": "r1",
+      "title": "Intercepción de tráfico HTTP",
+      "asset": "MotorSecure",
+      "threat": "Intercepción de red",
+      "vulnerability": "No hay TLS configurado",
+      "probability": "4",
+      "severity": "4",
+      "resProbability": "3",
+      "resSeverity": "4",
+      "impact": "Exposición de credenciales de prueba y datos en tránsito.",
+      "existingControls": "Autenticación y SG limitan acceso administrativo, no cifran HTTP.",
+      "control": "AC-3",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Implementar HTTPS con certificado confiable y usar datos ficticios hasta entonces."
+    },
+    {
+      "id": "r2",
+      "title": "Caída de instancia única",
+      "asset": "Servicio web y BD",
+      "threat": "Falla EC2 o zona",
+      "vulnerability": "Sin redundancia",
+      "probability": "4",
+      "severity": "5",
+      "resProbability": "3",
+      "resSeverity": "5",
+      "impact": "Indisponibilidad hasta recuperar servicio.",
+      "existingControls": "Snapshots y respaldos reducen pérdida, no previenen caída.",
+      "control": "CP-10",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Planificar recuperación y medir RTO/RPO; evaluar multi-AZ."
+    },
+    {
+      "id": "r3",
+      "title": "Respaldo omitido tras reinicio",
+      "asset": "/respaldos",
+      "threat": "Detención del laboratorio",
+      "vulnerability": "LUKS requiere apertura manual",
+      "probability": "4",
+      "severity": "4",
+      "resProbability": "3",
+      "resSeverity": "4",
+      "impact": "Cron no genera archivo si volumen cerrado o instancia apagada.",
+      "existingControls": "Script verifica montaje, cron diario.",
+      "control": "CP-9",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Verificar montaje y último respaldo al iniciar; alerta de fallos."
+    },
+    {
+      "id": "r4",
+      "title": "Exposición de datos vivos en reposo",
+      "asset": "Disco raíz bd-15",
+      "threat": "Acceso al volumen o snapshot",
+      "vulnerability": "EBS sin cifrado y MariaDB en raíz",
+      "probability": "3",
+      "severity": "5",
+      "resProbability": "2",
+      "resSeverity": "5",
+      "impact": "Lectura de datos fuera del alcance de LUKS de respaldos.",
+      "existingControls": "Red privada, permisos y LUKS para respaldos solamente.",
+      "control": "SC-28",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Evaluar cifrado del directorio de datos y snapshots bajo permisos disponibles."
+    },
+    {
+      "id": "r5",
+      "title": "Pérdida de segundo factor",
+      "asset": "Acceso administrativo",
+      "threat": "Pérdida de teléfono o claves",
+      "vulnerability": "Dependencia de TOTP y llaves",
+      "probability": "3",
+      "severity": "4",
+      "resProbability": "2",
+      "resSeverity": "4",
+      "impact": "Bloqueo de administración.",
+      "existingControls": "Códigos de recuperación y separación de llaves.",
+      "control": "IA-2(1)",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Custodiar recuperación fuera de repositorio y probar procedimiento."
+    },
+    {
+      "id": "r6",
+      "title": "Falta de trazabilidad central",
+      "asset": "Registros de seguridad",
+      "threat": "Alteración o pérdida local",
+      "vulnerability": "Auditd local sin centralización",
+      "probability": "3",
+      "severity": "4",
+      "resProbability": "2",
+      "resSeverity": "4",
+      "impact": "Dificultad de investigación.",
+      "existingControls": "Auditd y journal locales.",
+      "control": "AU-12",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Exportar logs a repositorio seguro con retención y alertas."
+    },
+    {
+      "id": "r7",
+      "title": "Exposición de credenciales o evidencias",
+      "asset": "Repositorio público",
+      "threat": "Publicación accidental",
+      "vulnerability": "Datos sensibles en capturas o historial",
+      "probability": "4",
+      "severity": "5",
+      "resProbability": "2",
+      "resSeverity": "5",
+      "impact": "Acceso no autorizado a sistemas.",
+      "existingControls": "Secretos fuera del código y revisión antes de publicar.",
+      "control": "AC-6",
+      "treatment": "Mitigar",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "response": "Rotar credencial BD cuyo hash apareció en conversación; verificar Git y redactar capturas."
+    }
+  ],
+  "governance": [
+    {
+      "id": "g1",
+      "title": "Identidad",
+      "control": "IA-2(1)",
+      "description": "Responsables definidos por rol y MFA administrativo. Revisar altas/bajas, recuperación y permisos."
+    },
+    {
+      "id": "g2",
+      "title": "Acceso",
+      "control": "AC-6",
+      "description": "Mínimo privilegio en BD, SSH y sudoers; revisar privilegios después de migraciones."
+    },
+    {
+      "id": "g3",
+      "title": "Monitoreo",
+      "control": "AU-12",
+      "description": "Auditd registra operaciones sensibles; auditar accesos y denegaciones, centralización futura."
+    },
+    {
+      "id": "g4",
+      "title": "Continuidad",
+      "control": "CP-10",
+      "description": "Snapshots y restauración independiente reducen interrupción; medir RTO/RPO y evaluar redundancia."
+    },
+    {
+      "id": "g5",
+      "title": "Respaldo",
+      "control": "CP-9",
+      "description": "Cron diario, volumen LUKS y verificación de montaje; revisar éxito y retención."
+    }
+  ],
+  "improvements": [
+    {
+      "id": "imp1",
+      "title": "Habilitar HTTPS",
+      "control": "AC-3",
+      "risk": "r1",
+      "priority": "Alta",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Proteger datos en tránsito; certificado confiable y redirección.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    },
+    {
+      "id": "imp2",
+      "title": "Diseñar redundancia y recuperación",
+      "control": "CP-10",
+      "risk": "r2",
+      "priority": "Media",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Reducir punto único de falla; medir objetivos de recuperación.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    },
+    {
+      "id": "imp3",
+      "title": "Monitorear respaldos y montaje",
+      "control": "CP-9",
+      "risk": "r3",
+      "priority": "Alta",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Evitar omisiones silenciosas después de reinicio.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    },
+    {
+      "id": "imp4",
+      "title": "Cifrar datos vivos y snapshots",
+      "control": "SC-28",
+      "risk": "r4",
+      "priority": "Alta",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Ampliar cobertura de cifrado dentro de permisos del proveedor.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    },
+    {
+      "id": "imp5",
+      "title": "Proteger recuperación TOTP",
+      "control": "IA-2(1)",
+      "risk": "r5",
+      "priority": "Media",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Evitar bloqueo administrativo.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    },
+    {
+      "id": "imp6",
+      "title": "Centralizar auditoría",
+      "control": "AU-12",
+      "risk": "r6",
+      "priority": "Media",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Mejorar retención y resistencia a alteración.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    },
+    {
+      "id": "imp7",
+      "title": "Rotar credenciales y revisar repositorio",
+      "control": "AC-6",
+      "risk": "r7",
+      "priority": "Alta",
+      "state": "Propuesta",
+      "owner": "3e3cf325-5f82-4cd8-a92e-9277c41cb5a5",
+      "reason": "Evitar divulgación de secretos; confirmar rotación y redactar evidencias públicas.",
+      "resources": "Recursos y permisos disponibles en laboratorio; validar antes de producción."
+    }
+  ],
+  "inventory": [
+    {
+      "id": "i1",
+      "title": "VPC-15",
+      "type": "VPC",
+      "details": "Red creada para proyecto",
+      "state": "Operativo",
+      "privateIp": "10.15.0.0/16"
+    },
+    {
+      "id": "i2",
+      "title": "subred-publica-15",
+      "type": "Subred",
+      "details": "Auto IP pública habilitada; RT-PUBLICA-15",
+      "state": "Operativo",
+      "privateIp": "10.15.1.0/24"
+    },
+    {
+      "id": "i3",
+      "title": "subred-privada-15",
+      "type": "Subred",
+      "details": "Auto IP pública deshabilitada; RT-PRIVADA-15",
+      "state": "Operativo",
+      "privateIp": "10.15.2.0/24"
+    },
+    {
+      "id": "i4",
+      "title": "IGW-15",
+      "type": "Internet Gateway",
+      "details": "Adjunto a VPC-15",
+      "state": "Operativo"
+    },
+    {
+      "id": "i5",
+      "title": "RT-PUBLICA-15",
+      "type": "Tabla de rutas",
+      "details": "Local + 0.0.0.0/0 → IGW-15",
+      "state": "Operativo"
+    },
+    {
+      "id": "i6",
+      "title": "RT-PRIVADA-15",
+      "type": "Tabla de rutas",
+      "details": "Solo local 10.15.0.0/16",
+      "state": "Operativo"
+    },
+    {
+      "id": "i7",
+      "title": "sg-web-15",
+      "type": "Security Group",
+      "details": "80/443 público; 22 administración /32; 8888 retirado",
+      "state": "Operativo"
+    },
+    {
+      "id": "i8",
+      "title": "sg-bd-15",
+      "type": "Security Group",
+      "details": "22/3306 desde sg-web-15",
+      "state": "Operativo"
+    },
+    {
+      "id": "i9",
+      "title": "web-15",
+      "type": "EC2",
+      "details": "Ubuntu 24.04.5 LTS; Nginx/Gunicorn/Django, bastión",
+      "state": "Operativo",
+      "privateIp": "10.15.1.209",
+      "publicIp": "44.217.205.20",
+      "os": "Ubuntu 24.04.5 LTS; 909 MiB observados, 20+5 GiB"
+    },
+    {
+      "id": "i10",
+      "title": "bd-15",
+      "type": "EC2",
+      "details": "Ubuntu 24.04.5 LTS; MariaDB 10.11.14; sin IP pública",
+      "state": "Operativo",
+      "privateIp": "10.15.2.214",
+      "os": "Ubuntu 24.04.5 LTS; 909 MiB observados, 20+5 GiB"
+    },
+    {
+      "id": "i11",
+      "title": "EIP-WEB-15",
+      "type": "Otro",
+      "details": "IPv4 elástica asociada a web-15",
+      "state": "Operativo",
+      "publicIp": "44.217.205.20"
+    },
+    {
+      "id": "i12",
+      "title": "web-15 raíz",
+      "type": "Volumen EBS",
+      "details": "20 GiB gp3; sistema operativo",
+      "state": "Operativo"
+    },
+    {
+      "id": "i13",
+      "title": "web-15 LUKS",
+      "type": "Volumen EBS",
+      "details": "5 GiB gp3; /respaldos",
+      "state": "Operativo"
+    },
+    {
+      "id": "i14",
+      "title": "bd-15 raíz",
+      "type": "Volumen EBS",
+      "details": "20 GiB gp3; sistema operativo y MariaDB",
+      "state": "Operativo"
+    },
+    {
+      "id": "i15",
+      "title": "bd-15 LUKS",
+      "type": "Volumen EBS",
+      "details": "5 GiB gp3; /respaldos",
+      "state": "Operativo"
+    },
+    {
+      "id": "i16",
+      "title": "snapshot-web-15-root",
+      "type": "Snapshot",
+      "details": "Nombre previsto; estado e ID pendientes de corroborar",
+      "state": "Sin verificar"
+    },
+    {
+      "id": "i17",
+      "title": "snapshot-web-15-luks",
+      "type": "Snapshot",
+      "details": "Nombre previsto; estado e ID pendientes de corroborar",
+      "state": "Sin verificar"
+    },
+    {
+      "id": "i18",
+      "title": "snapshot-bd-15-root",
+      "type": "Snapshot",
+      "details": "Nombre previsto; estado e ID pendientes de corroborar",
+      "state": "Sin verificar"
+    },
+    {
+      "id": "i19",
+      "title": "snapshot-bd-15-luks",
+      "type": "Snapshot",
+      "details": "Nombre previsto; estado e ID pendientes de corroborar",
+      "state": "Sin verificar"
+    },
+    {
+      "id": "i20",
+      "title": "MotorSecure",
+      "type": "Servicio",
+      "details": "Django vía Gunicorn 127.0.0.1:8000 y Nginx 80",
+      "state": "Operativo"
+    },
+    {
+      "id": "i21",
+      "title": "MariaDB",
+      "type": "Servicio",
+      "details": "10.11.14; ti3062_15; puerto 3306; cuenta exclusiva desde web",
+      "state": "Operativo",
+      "privateIp": "10.15.2.214"
+    }
+  ],
+  "topology": {
+    "nodes": [
+      {
+        "id": "n0",
+        "type": "internet",
+        "name": "Internet",
+        "detail": "Tráfico HTTP/SSH",
+        "x": 110,
+        "y": 159
+      },
+      {
+        "id": "n1",
+        "type": "gateway",
+        "name": "IGW-15",
+        "detail": "Adjunto VPC-15",
+        "x": 319,
+        "y": 159
+      },
+      {
+        "id": "n2",
+        "type": "ec2",
+        "name": "web-15",
+        "detail": "44.217.205.20 / 10.15.1.209",
+        "x": 557,
+        "y": 320
+      },
+      {
+        "id": "n3",
+        "type": "database",
+        "name": "bd-15",
+        "detail": "10.15.2.214 · MariaDB 3306",
+        "x": 821,
+        "y": 320
+      },
+      {
+        "id": "n4",
+        "type": "route",
+        "name": "RT-PUBLICA-15",
+        "detail": "0.0.0.0/0 → IGW-15",
+        "x": 319,
+        "y": 320
+      },
+      {
+        "id": "n5",
+        "type": "route",
+        "name": "RT-PRIVADA-15",
+        "detail": "Solo local · sin Internet",
+        "x": 821,
+        "y": 420
+      },
+      {
+        "id": "n6",
+        "type": "security",
+        "name": "sg-web-15",
+        "detail": "80/443 público · 22 admin /32",
+        "x": 557,
+        "y": 453
+      },
+      {
+        "id": "n7",
+        "type": "security",
+        "name": "sg-bd-15",
+        "detail": "3306/22 solo sg-web-15",
+        "x": 821,
+        "y": 510
+      }
+    ],
+    "links": [
+      {
+        "id": "link0",
+        "from": "n0",
+        "to": "n1",
+        "label": "Internet"
+      },
+      {
+        "id": "link1",
+        "from": "n1",
+        "to": "n4",
+        "label": "Ruta pública"
+      },
+      {
+        "id": "link2",
+        "from": "n4",
+        "to": "n2",
+        "label": "Asociación"
+      },
+      {
+        "id": "link3",
+        "from": "n2",
+        "to": "n3",
+        "label": "3306 / SSH 22"
+      },
+      {
+        "id": "link4",
+        "from": "n2",
+        "to": "n6",
+        "label": ""
+      },
+      {
+        "id": "link5",
+        "from": "n5",
+        "to": "n3",
+        "label": "Asociación"
+      },
+      {
+        "id": "link6",
+        "from": "n3",
+        "to": "n7",
+        "label": ""
+      }
+    ],
+    "zones": true
+  }
+}
