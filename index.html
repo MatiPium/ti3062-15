@@ -116,7 +116,9 @@ th{background:#1e3027;color:#e3f4e8}
 .catalog-field option:disabled{color:#8ba99a}
 @media(max-width:680px){.catalog-filters{grid-template-columns:1fr}}
 </style>
-</head>
+<style>
+.risk-cell{padding:7px;border-radius:5px;min-height:46px;color:#15231b;background:#e6f0e7}.risk-cell small{display:block;font-size:.75rem;overflow-wrap:anywhere}.risk-Bajo{background:#c9eed5}.risk-Medio{background:#f6e6a7}.risk-Alto{background:#f8c28e}.risk-Crítico{background:#f2a3a6}.report-paper table{table-layout:fixed;width:100%;overflow-wrap:anywhere}.report-paper td,.report-paper th{font-size:.8em}.report-paper .risk-cell{padding:3px}.report-paper .cover p{color:#172534}@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.report-paper table{font-size:9pt}.report-paper td,.report-paper th{padding:4px}.report-paper .risk-cell{min-height:0}.report-paper article{break-inside:auto}}
+</style></head>
 <body>
 <div class="shell">
 <aside class="sidebar"><div class="brand"><div class="brand-mark" aria-hidden="true">&gt;_</div><div><strong>Gestión Cloud</strong><small>Proyecto integrador</small></div></div><nav id="nav" class="nav" aria-label="Módulos"></nav><div class="side-footer" id="storage-label">Guardado local en el navegador</div></aside>
@@ -142,26 +144,33 @@ const pick = (key,label,choices,options) => field(key,label,'select',{choices,..
 const ref = (key,label,collection,options) => field(key,label,'ref',{collection,...options});
 const required = {required:true};
 const states = ['Pendiente','En curso','Completada'];
+const controlStates=['Pendiente','En curso','Parcialmente implementado','Implementado','Verificado','No aplicable'];
+const requirementStates=['Pendiente','En curso','Implementado'];
+const requirementPriorities=['Sin definir','Baja','Media','Alta','Crítica'];
 const roles = ['Administración','Desarrollo','Auditoría'];
+const participantRoles = Array.from({length:7},(_,i)=>roles.filter((_,j)=>(i+1)&(1<<j)).join(' / '));
+const hasRole=(participant,role)=>Boolean(participant?.roles?.split(' / ').includes(role));
 const areas = ['Identidad','Acceso','Monitoreo','Continuidad','Respaldo'];
 const dimensions = ['Confidencialidad','Integridad','Disponibilidad'];
 const categories = ['Topología','Security Groups','Endurecimiento','Disponibilidad','Respaldo','Restauración','Snapshots','Aplicación'];
 const moduleInfo = {
- dashboard:['Resumen','◫'],project:['Datos del proyecto','◉'],plan:['Planificación','▤'],case:['Problemática y requisitos','☷'],
- cloud:['Alternativas cloud','☁'],nist:['Controles NIST','◇'],build:['Implementación','▧'],topology:['Mapa de infraestructura','⌘'],
+ dashboard:['Resumen','◫'],project:['Datos del proyecto','◉'],participants:['Participantes','♙'],plan:['Planificación','▤'],case:['Problemática y requisitos','☷'],
+ cloud:['Alternativas cloud','☁'],inventory:['Inventario AWS','▥'],readiness:['Revisión de entrega','☑'],nist:['Controles NIST','◇'],build:['Implementación','▧'],topology:['Mapa de infraestructura','⌘'],
  validation:['Validación','✓'],closing:['Evaluación final','◎'],report:['Informe técnico','▣']
 };
 const metaFields = [
  field('name','Nombre del proyecto','text',required),field('student','Nombre del estudiante','text',required),
- field('nn','Número de lista (2 dígitos)','text',required),field('site','URL del sistema','url'),
+ field('nn','Número de lista (2 dígitos)','text',required),field('teacher','Docente'),field('company','Empresa'),field('deadline','Fecha de entrega','date'),field('site','URL del sistema','url'),
  field('repo','URL del repositorio','url'),field('aws','URL de la aplicación en AWS','url')
 ];
 const caseFields = [
- long('context','Contexto de la problemática'),long('actors','Actores e impacto'),long('processes','Procesos afectados'),
+ long('context','Contexto empresarial'),long('problem','Problemática, causas y consecuencias'),long('objectives','Objetivo general y objetivos específicos'),long('scope','Alcance, exclusiones y beneficios esperados'),long('actors','Actores e impacto'),long('processes','Procesos afectados'),
  long('needs','Necesidades críticas'),long('dependencies','Dependencias del proyecto'),long('limitations','Limitaciones y efecto en la arquitectura')
 ];
+const scoreOptions=['1','2','3','4','5'];
+const cloudCriteria=[['security','Seguridad',30],['availability','Disponibilidad',25],['performance','Rendimiento',20],['operations','Operación',10],['cost','Costo',15]];
 const cloudFields = [
- ref('provider','Proveedor seleccionado','providers'),long('justification','Justificación frente a los RF/RNF y Gobierno TI')
+ ref('provider','Proveedor seleccionado','providers'),long('justification','Justificación frente a los RF/RNF y Gobierno TI'),...cloudCriteria.map(([key,title,weight])=>field('w_'+key,'Peso '+title+' (%) · predeterminado '+weight,'text'))
 ];
 const buildFields = [
  long('topology','Topología y componentes (VPC, subredes, rutas y EC2)'),long('groups','Security Groups y firewall de host'),
@@ -169,27 +178,84 @@ const buildFields = [
  long('backup','Respaldos, restauración y snapshots')
 ];
 const schemas = {
+ participants:{title:'Participantes',item:'participante',fields:[field('title','Nombre completo','text',required),pick('roles','Roles funcionales (puede asumir varios)',participantRoles,required),long('responsibilities','Responsabilidades del proyecto')]},
  milestones:{title:'Hitos',item:'hito',fields:[field('title','Nombre','text',required),field('date','Fecha objetivo','date',required),long('goal','Objetivo o entregable')]},
- tasks:{title:'Tareas',item:'tarea',fields:[field('title','Nombre','text',required),ref('milestone','Hito','milestones',required),field('owner','Responsable','text',required),pick('role','Rol',roles,required),field('start','Fecha de inicio','date',required),field('end','Fecha de término','date',required),ref('dependency','Tarea anterior','tasks'),pick('state','Estado',states,required),long('notes','Observaciones')]},
+ tasks:{title:'Tareas',item:'tarea',fields:[field('title','Nombre','text',required),ref('milestone','Hito','milestones',required),ref('owner','Responsable','participants',required),pick('role','Rol de la tarea',roles,required),field('start','Fecha de inicio','date',required),field('end','Fecha de término','date',required),ref('dependency','Tarea anterior','tasks'),pick('state','Estado',states,required),long('notes','Observaciones')]},
  features:{title:'Características clave',item:'característica',fields:[field('title','Nombre','text',required),long('description','Descripción e impacto en el diseño',required)]},
- requirements:{title:'Requerimientos',item:'requerimiento',fields:[field('code','Identificador RF-XX o RNF-XX','text',required),field('title','Nombre','text',required),pick('scope','Área',['Funcionalidad','Seguridad','Disponibilidad','Rendimiento','Otra'],required),long('description','Descripción y criterio de aceptación',required)]},
- providers:{title:'Proveedores cloud',item:'proveedor',fields:[field('title','Proveedor','text',required),field('service','Servicios equivalentes','text',required),field('cost','Costo mensual (monto y moneda)','text',required),field('source','URL de la calculadora oficial','url',required),long('security','Seguridad',required),long('availability','Disponibilidad',required),long('benefits','Beneficios',required),long('limits','Limitaciones',required),long('risks','Riesgos',required)]},
- controls:{title:'Controles NIST SP 800-53 Rev. 5',item:'control',fields:[field('code','Código NIST','text',required),field('title','Nombre','text',required),pick('layer','Capa',['Identidad','Red','Aplicación','Proveedor'],required),field('component','Componente y punto de aplicación','text',required),ref('requirement','Requerimiento','requirements',required),pick('state','Estado',['Planificado','Implementado','Validado'],required),long('risk','Riesgo mitigado',required),long('reason','Justificación e impacto',required)]},
- log:{title:'Bitácora de implementación',item:'configuración',fields:[field('title','Configuración','text',required),field('date','Fecha','date',required),field('owner','Responsable','text',required),pick('category','Categoría',categories,required),field('component','Componente o instancia','text',required),ref('task','Tarea','tasks'),ref('control','Control NIST','controls'),ref('evidence','Evidencia','evidence'),long('command','Comando o ruta del archivo aplicado',required),long('reason','Justificación',required)]},
- evidence:{title:'Evidencias',item:'evidencia',fields:[field('title','Título','text',required),ref('task','Tarea','tasks'),ref('control','Control NIST','controls'),long('description','Descripción',required),field('image','Captura','image',required)]},
- tests:{title:'Pruebas técnicas',item:'prueba',fields:[field('code','ID (ejemplo P9)','text',required),field('title','Nombre de la prueba','text',required),long('objective','Objetivo',required),long('expected','Resultado esperado',required),long('command','Comando o pasos ejecutados'),long('actual','Resultado obtenido'),pick('state','Estado',['Pendiente','Aprobada','Fallida'],required),ref('control','Control NIST','controls'),ref('evidence','Evidencia','evidence')]},
- findings:{title:'Hallazgos',item:'hallazgo',fields:[field('title','Nombre','text',required),pick('class','Clasificación',['Falla','Desviación','Comportamiento esperado','Riesgo'],required),ref('test','Prueba','tests'),ref('requirement','Requerimiento','requirements',required),ref('control','Control NIST','controls',required),long('description','Descripción e impacto',required),long('correction','Corrección o mejora',required)]},
- cia:{title:'Confidencialidad, integridad y disponibilidad',item:'evaluación CIA',fields:[pick('title','Dimensión',dimensions,required),ref('control','Control NIST','controls',required),long('description','Protección, verificación e impacto operativo',required)]},
- risks:{title:'Riesgos residuales',item:'riesgo',fields:[field('title','Riesgo','text',required),pick('level','Nivel',['Bajo','Medio','Alto'],required),long('impact','Impacto operativo y en continuidad',required),long('response','Respuesta o seguimiento')]},
+ requirements:{title:'Requerimientos',item:'requerimiento',fields:[field('code','Identificador RF-XX o RNF-XX','text',required),field('title','Nombre','text',required),pick('scope','Área',['Funcionalidad','Seguridad','Disponibilidad','Rendimiento','Otra','Usabilidad','Mantenibilidad','Escalabilidad','Continuidad','Auditoría'],required),pick('priority','Prioridad',requirementPriorities,required),pick('state','Estado de implementación',requirementStates,required),long('description','Descripción',required),long('justification','Justificación empresarial o técnica'),long('acceptance','Criterio de aceptación verificable')]},
+ providers:{title:'Proveedores cloud',item:'proveedor',fields:[field('title','Proveedor','text',required),field('service','Servicios equivalentes','text',required),field('cost','Estimación anterior / nota del costo'),field('monthly','Costo comercial mensual total (decimal, sin separadores de miles)'),pick('currency','Moneda',['USD','CLP','EUR']),field('estimateDate','Fecha de estimación','date'),field('region','Región'),field('hours','Horas mensuales por instancia'),field('compute','Instancias, SO, vCPU y RAM'),field('storage','Almacenamiento y snapshots'),field('transfer','Transferencia mensual estimada'),long('extras','Servicios adicionales, exclusiones y costo académico'),...cloudCriteria.filter(([k])=>k!=='cost').map(([k,t])=>pick('score_'+k,'Puntuación '+t+' (1–5)',scoreOptions)),long('scoreReason','Fundamento de las puntuaciones y equivalencia de arquitectura'),field('source','URL de la calculadora oficial','url',required),long('security','Seguridad',required),long('availability','Disponibilidad',required),long('benefits','Beneficios',required),long('limits','Limitaciones',required),long('risks','Riesgos',required)]},
+ controls:{title:'Controles NIST SP 800-53 Rev. 5',item:'control',fields:[field('code','Código NIST','text',required),field('title','Nombre','text',required),pick('layer','Capa',['Identidad','Red','Aplicación','Proveedor'],required),field('component','Componente y punto de aplicación','text',required),ref('requirement','Requerimiento','requirements'),pick('state','Estado declarado',controlStates,required),long('risk','Riesgo mitigado',required),long('reason','Justificación e impacto',required),long('configuration','Configuración aplicada / mecanismo de control'),long('scope','Alcance y criterio de verificación'),long('confidentiality','Impacto en confidencialidad (o justificar no pertinente)'),long('integrity','Impacto en integridad (o justificar no pertinente)'),long('availability','Impacto en disponibilidad (o justificar no pertinente)'),long('limitations','Limitaciones, brechas o justificación de no aplicabilidad'),ref('residualRisk','Riesgo residual relacionado (opcional)','risks')]},
+ log:{title:'Bitácora de implementación',item:'configuración',fields:[field('title','Configuración','text',required),field('date','Fecha','date',required),field('owner','Responsable','text',required),pick('category','Categoría',categories,required),field('component','Componente o instancia','text',required),ref('task','Tarea','tasks'),ref('control','Control NIST','controls'),ref('evidence','Evidencia','evidence'),long('command','Comando o ruta del archivo aplicado',required),long('reason','Justificación',required),long('result','Resultado de la configuración')]},
+ evidence:{title:'Evidencias',item:'evidencia',fields:[field('title','Título','text',required),ref('task','Tarea','tasks'),ref('control','Control NIST','controls'),long('description','Descripción e interpretación',required),field('date','Fecha','date'),field('component','Componente'),ref('requirement','Requerimiento','requirements'),field('image','Captura','image',required)]},
+ tests:{title:'Pruebas técnicas',item:'prueba',fields:[field('code','ID (ejemplo P9)','text',required),field('title','Nombre de la prueba','text',required),long('objective','Objetivo',required),long('expected','Resultado esperado',required),field('date','Fecha de ejecución','date'),ref('owner','Responsable','participants'),field('environment','Instancia o entorno'),long('command','Comando o pasos ejecutados'),long('actual','Resultado obtenido'),long('interpretation','Interpretación técnica'),pick('state','Estado',['Pendiente','Aprobada','Fallida'],required),ref('requirement','Requerimiento directo (opcional)','requirements'),ref('control','Control NIST','controls'),ref('evidence','Evidencia','evidence')]},
+ findings:{title:'Hallazgos',item:'hallazgo',fields:[field('title','Nombre','text',required),pick('class','Clasificación',['Falla','Desviación','Comportamiento esperado','Riesgo'],required),ref('test','Prueba','tests'),ref('requirement','Requerimiento','requirements',required),ref('control','Control NIST','controls',required),field('date','Fecha','date'),field('component','Componente'),long('description','Descripción e impacto',required),long('cause','Causa'),ref('risk','Riesgo relacionado','risks'),ref('evidence','Evidencia','evidence'),long('correction','Corrección o mejora',required),pick('state','Estado',['Abierto','En tratamiento','Corregido','Cerrado']),ref('retest','Prueba de nueva validación','tests'),long('retestResult','Resultado de nueva validación')]},
+ cia:{title:'Confidencialidad, integridad y disponibilidad',item:'evaluación CIA',fields:[pick('title','Dimensión',dimensions,required),ref('control','Control NIST','controls',required),field('asset','Activo protegido'),ref('risk','Riesgo','risks'),ref('evidence','Evidencia','evidence'),long('description','Protección, verificación e impacto operativo',required),long('limitations','Limitaciones')]},
+ risks:{title:'Riesgos residuales',item:'riesgo',fields:[field('title','Riesgo','text',required),pick('level','Nivel anterior (solo referencia)',['Bajo','Medio','Alto']),field('asset','Activo afectado'),long('threat','Amenaza'),long('vulnerability','Vulnerabilidad'),pick('probability','Probabilidad inherente (1–5)',scoreOptions),pick('severity','Impacto inherente (1–5)',scoreOptions),pick('resProbability','Probabilidad residual (1–5)',scoreOptions),pick('resSeverity','Impacto residual (1–5)',scoreOptions),long('impact','Impacto operativo y en continuidad',required),long('existingControls','Controles existentes y fundamento de valoración'),ref('control','Control NIST relacionado','controls'),pick('treatment','Tratamiento',['Mitigar','Aceptar','Transferir','Evitar']),ref('owner','Responsable','participants'),long('response','Respuesta o seguimiento')]},
  governance:{title:'Gobierno TI',item:'evaluación de Gobierno TI',fields:[pick('title','Ámbito',areas,required),ref('control','Control NIST','controls'),long('description','Coherencia con el proyecto y efecto operativo',required)]},
- improvements:{title:'Acciones de mejora',item:'mejora',fields:[field('title','Acción','text',required),ref('control','Control NIST','controls',required),ref('finding','Hallazgo','findings'),long('reason','Fundamento e impacto esperado',required)]}
+ improvements:{title:'Acciones de mejora',item:'mejora',fields:[field('title','Acción','text',required),ref('control','Control NIST','controls',required),ref('finding','Hallazgo','findings'),ref('risk','Riesgo residual','risks'),pick('priority','Prioridad',['Alta','Media','Baja']),pick('state','Estado',['Propuesta','En curso','Implementada','Verificada','Futura']),ref('owner','Responsable','participants'),field('due','Fecha objetivo','date'),long('resources','Recursos y limitaciones'),ref('evidence','Evidencia de implementación','evidence'),long('reason','Fundamento e impacto esperado',required)]},
+ inventory:{title:'Inventario de infraestructura',item:'recurso',fields:[field('title','Nombre del recurso','text',required),pick('type','Tipo',['VPC','Subred','Internet Gateway','Tabla de rutas','Security Group','EC2','Volumen EBS','Snapshot','Servicio','Otro'],required),field('resourceId','ID AWS (si aplica)'),field('region','Región'),field('zone','Zona de disponibilidad'),field('privateIp','IP privada / CIDR'),field('publicIp','IP pública (opcional, puede ocultarse)'),field('os','SO / versión / tamaño'),pick('state','Estado registrado',['Planificado','Operativo','Detenido','Retirado','Sin verificar'],required),long('details','Configuración, rutas, puertos, relaciones y observaciones'),ref('evidence','Evidencia','evidence')]}
 };
 const baseTests = [
  ['P1','Acceso a la aplicación desde Internet','Comprobar el acceso y las operaciones del caso.','La aplicación carga por HTTP/HTTPS, inserta y lista los datos.'],
  ['P2','Acceso exterior a la base de datos','Verificar el aislamiento de la instancia privada.','La base de datos carece de IP pública y no es accesible desde el exterior.'],
  ['P3','Conexión web a la base de datos','Verificar el acceso con el usuario exclusivo de la aplicación.','La conexión con el usuario de aplicación funciona desde web-NN.'],
- ['P4','Salida a Internet de la base de datos','Verificar el aislamiento de salida de bd-NN.','La prueba de salida a Internet falla.']
+ ['P4','Salida a Internet de la base de datos','Verificar el aislamiento de salida de bd-NN.','La prueba de salida a Internet falla.'],
+ ['P5','SSH mediante contraseña o como root','Verificar el rechazo de los métodos de acceso inseguros en ambas instancias.','El acceso por contraseña y el acceso como root son rechazados.'],
+ ['P6','SSH administrativo sin TOTP','Comprobar que el administrador no puede ingresar solo con su llave SSH.','El acceso sin TOTP válido se rechaza; con llave y TOTP válido funciona.'],
+ ['P7','Comando no autorizado en sudoers','Verificar mínimo privilegio y trazabilidad de operaciones denegadas.','El comando no autorizado se deniega y queda registrado en auditd.'],
+ ['P8','Lectura del volumen LUKS cerrado','Comprobar la protección de los respaldos mientras el volumen cifrado permanece cerrado.','Los datos en claro no son accesibles; al reabrir el volumen los respaldos siguen disponibles.']
 ];
+// Completa el catálogo de pruebas sin modificar resultados existentes.
+function ensureBaseTests(data){
+ const tests=[...data.tests];
+ for(const [code,title,objective,expected] of baseTests){
+  if(tests.some(row=>row.code===code)) continue;
+  let testId=code;
+  while(tests.some(row=>row.id===testId)) testId=id();
+  tests.push({id:testId,code,title,objective,expected,state:'Pendiente'});
+ }
+ return tests.length===data.tests.length?data:{...data,tests};
+}
+// Migra nombres de responsables de versiones anteriores sin perder tareas ni sus roles.
+function ensureParticipants(data){
+ if(data.participants!==undefined) return data;
+ if(!Array.isArray(data.tasks)) return data;
+ const participants=[];
+ const tasks=data.tasks.map(task=>{
+  if(typeof task?.owner!=='string'||!task.owner.trim()||!roles.includes(task.role)) return task;
+  const name=task.owner.trim();
+  let participant=participants.find(p=>p.title===name);
+  if(!participant){participant={id:id(),title:name,roles:task.role};participants.push(participant);}
+  else participant.roles=roles.filter(role=>hasRole(participant,role)||role===task.role).join(' / ');
+  return {...task,owner:participant.id};
+ });
+ return {...data,participants,tasks};
+}
+// Migración conservadora: no inventa prioridad, justificación ni criterios antiguos.
+function ensureRequirements(data){
+ if(!Array.isArray(data.requirements)) return data;
+ let changed=false;
+ const requirements=data.requirements.map(row=>{
+  if(!row||typeof row!=='object') return row;
+  if(row.priority!==undefined&&row.state!==undefined) return row;
+  changed=true;
+  return {...row,priority:row.priority??'Sin definir',state:row.state??'Pendiente'};
+ });
+ return changed?{...data,requirements}:data;
+}
+// Migra los estados antiguos sin inventar configuraciones ni resultados.
+function ensureControls(data){
+ if(!Array.isArray(data.controls)) return data;
+ let changed=false;
+ const controls=data.controls.map(row=>{
+  if(!row||typeof row!=='object') return row;
+  const state=row.state==='Planificado'?'Pendiente':row.state==='Validado'?'Verificado':row.state;
+  if(state===row.state) return row;
+  changed=true;return {...row,state};
+ });
+ return changed?{...data,controls}:data;
+}
+function ensureExtended(data){return {...data,inventory:data.inventory??[]};}
 const forms = {meta:metaFields,case:caseFields,cloud:cloudFields,build:buildFields};
 const lists = Object.keys(schemas);
 function initial(){
@@ -247,9 +313,9 @@ function progress(){
  return project.tasks.length ? Math.round(100*project.tasks.filter(row=>row.state==='Completada').length/project.tasks.length) : 0;
 }
 function statusClass(state){
- if(['Completada','Aprobada','Implementado','Validado','Bajo'].includes(state)) return 'good';
- if(['En curso','Medio'].includes(state)) return 'warn';
- if(['Fallida','Alto'].includes(state)) return 'bad';
+ if(['Completada','Aprobada','Implementado','Verificado','Bajo'].includes(state)) return 'good';
+ if(['En curso','Parcialmente implementado','Medio'].includes(state)) return 'warn';
+ if(['Fallida','Alto','Crítico'].includes(state)) return 'bad';
  return '';
 }
 function pill(state){
@@ -261,26 +327,87 @@ function header(title,description){
 function check(labelText,count,target){
  return '<div class="check-row"><span>'+safe(labelText)+'</span><span class="pill '+(count>=target?'good':'')+'">'+count+' / '+target+'</span></div>';
 }
+function requirementTrace(row,data=project){
+ const controls=data.controls.filter(c=>c.requirement===row.id);
+ const controlIds=new Set(controls.map(c=>c.id));
+ const tests=data.tests.filter(t=>t.requirement===row.id||controlIds.has(t.control));
+ const evidenceIds=new Set(tests.map(t=>t.evidence).filter(Boolean));
+ const evidence=data.evidence.filter(e=>controlIds.has(e.control)||evidenceIds.has(e.id));
+ const approved=tests.filter(t=>t.state==='Aprobada'&&t.command&&t.actual&&data.controls.some(c=>c.id===t.control)&&evidence.some(e=>e.id===t.evidence&&validImage(e.image)));
+ const complete=Boolean(row.priority&&row.priority!=='Sin definir'&&row.justification?.trim()&&row.acceptance?.trim());
+ const coverage=tests.some(t=>t.state==='Fallida')?'Con pruebas fallidas':!complete?'Definición incompleta':!tests.length?'Sin pruebas vinculadas':approved.length===tests.length&&row.state==='Implementado'?'Pruebas aprobadas con evidencia':'Validación pendiente';
+ return {controls,tests,evidence,approved,complete,coverage};
+}
+function requirementMatrix(){
+ return table(['RF/RNF','Prioridad','Estado declarado','Controles NIST','Pruebas vinculadas','Evidencias','Cobertura de validación'],project.requirements.map(row=>{
+  const t=requirementTrace(row);
+  return [label(row),row.priority,row.state,t.controls.map(label).join('; '),t.tests.map(test=>label(test)+' ('+test.state+')').join('; '),t.evidence.map(label).join('; '),t.coverage];
+ }));
+}
+function requirementOverview(){
+ const rows=project.requirements;
+ const traces=rows.map(r=>requirementTrace(r));
+ return '<section class="card"><h2>Seguimiento y trazabilidad RF/RNF</h2><p>Definición completa: '+traces.filter(t=>t.complete).length+' / '+rows.length+' · Con controles NIST: '+traces.filter(t=>t.controls.length).length+' · Con pruebas aprobadas y evidencia: '+traces.filter(t=>t.approved.length).length+'</p><p>La cobertura muestra resultados registrados, no certifica por sí sola el cumplimiento del criterio de aceptación. Vincula controles desde NIST y pruebas desde Validación.</p>'+requirementMatrix()+'</section>';
+}
+function controlTrace(row,data=project){
+ const entry=nistByCode.get(normalizeNistCode(row.code));
+ const tests=data.tests.filter(t=>t.control===row.id);
+ const logs=data.log.filter(l=>l.control===row.id);
+ const ids=new Set([...tests,...logs].map(t=>t.evidence).filter(Boolean));
+ const evidence=data.evidence.filter(e=>(e.control===row.id||ids.has(e.id))&&validImage(e.image)&&(!e.control||e.control===row.id));
+ const approved=tests.filter(t=>t.state==='Aprobada'&&t.command?.trim()&&t.actual?.trim()&&evidence.some(e=>e.id===t.evidence));
+ const complete=Boolean(entry&&!entry.withdrawn&&data.requirements.some(r=>r.id===row.requirement)&&row.configuration?.trim()&&row.scope?.trim()&&row.confidentiality?.trim()&&row.integrity?.trim()&&row.availability?.trim());
+ const failures=tests.some(t=>t.state==='Fallida');
+ const implementation=complete&&evidence.length>0;
+ const verification=implementation&&tests.length>0&&approved.length===tests.length&&!failures;
+ let effective=row.state;
+ if(row.state==='No aplicable'&&!row.limitations?.trim()) effective='Pendiente';
+ if(['Implementado','Verificado'].includes(row.state)&&!implementation) effective='Parcialmente implementado';
+ else if(row.state==='Verificado'&&!verification) effective='Implementado';
+ const gaps=[];
+ if(row.state==='No aplicable') {if(!row.limitations?.trim()) gaps.push('Falta justificar no aplicabilidad');}
+ else {
+  if(!entry||entry.withdrawn) gaps.push('Código no activo en el catálogo incorporado');
+  if(!complete) gaps.push('Falta completar alcance, configuración, RF/RNF o CIA');
+  if(!evidence.length) gaps.push('Sin evidencia vinculada');
+  if(!tests.length) gaps.push('Sin pruebas vinculadas');
+  else if(approved.length!==tests.length) gaps.push('Pruebas pendientes, fallidas o sin respaldo');
+ }
+ return {entry,tests,logs,evidence,approved,complete,implementation,verification,effective,gaps};
+}
+function controlMatrix(){
+ return table(['Control / familia','Estado declarado','Estado respaldado','RF/RNF','Pruebas','Evidencias','Brechas'],project.controls.map(row=>{
+  const t=controlTrace(row);
+  return [label(row)+(t.entry?' · '+t.entry.family:''),row.state,t.effective,refLabel('requirements',row.requirement),t.tests.map(x=>label(x)+' ('+x.state+')').join('; '),t.evidence.map(label).join('; '),t.gaps.join('; ')||'Sin brechas documentales detectadas'];
+ }));
+}
+function controlOverview(){
+ const traces=project.controls.map(r=>controlTrace(r));
+ return '<section class="card"><h2>Seguimiento de controles NIST</h2><p>'+controlStates.map(state=>safe(state)+': '+traces.filter(t=>t.effective===state).length).join(' · ')+'</p><p>El estado respaldado se recalcula con la configuración, el alcance, CIA, las pruebas y evidencias. No equivale a una certificación NIST. Si una prueba cambia o se elimina un respaldo, el indicador se ajusta sin borrar el estado declarado.</p>'+controlMatrix()+'</section>';
+}
 function dashboard(){
  const {tasks,controls,tests,risks,requirements,milestones,features,providers,improvements,cia,governance}=project;
  const done=tasks.filter(row=>row.state==='Completada').length;
- const implemented=controls.filter(row=>['Implementado','Validado'].includes(row.state)).length;
+ const implemented=controls.filter(row=>['Implementado','Verificado'].includes(controlTrace(row).effective)).length;
+ const verifiedControls=controls.filter(row=>controlTrace(row).effective==='Verificado').length;
  const passed=tests.filter(row=>row.state==='Aprobada').length;
  const failed=tests.filter(row=>row.state==='Fallida').length;
- const verified=baseTests.filter(([code])=>tests.some(row=>row.code===code&&row.state!=='Pendiente'&&row.actual&&row.evidence&&row.control)).length;
+ const documented=([code])=>tests.some(row=>row.code===code&&['Aprobada','Fallida'].includes(row.state)&&row.command&&row.actual&&project.evidence.some(e=>e.id===row.evidence)&&controls.some(c=>c.id===row.control));
+ const mandatoryDocumented=baseTests.slice(0,4).filter(documented).length;
+ const hardeningDocumented=baseTests.slice(4).filter(documented).length;
  const value=progress();
  const stats=[
   ['Tareas completadas',done+' / '+tasks.length,tasks.length-done+' abiertas','plan'],
-  ['Controles implementados',implemented,controls.length+' registrados','nist'],
+  ['Controles implementados',implemented,verifiedControls+' verificados · '+controls.length+' registrados','nist'],
   ['Pruebas aprobadas',passed,failed+' fallidas · '+(tests.length-passed-failed)+' pendientes','validation'],
-  ['Riesgos residuales',risks.length,risks.filter(row=>row.level==='Alto').length+' de nivel alto','closing']
+  ['Riesgos residuales',risks.length,risks.filter(row=>['Alto','Crítico'].includes(riskLevel(riskScore(row,true)))).length+' altos/críticos','closing']
  ].map(([text,value,detail,dest])=>'<button class="stat" data-go="'+dest+'"><span>'+text+'</span><strong>'+value+'</strong><small>'+detail+'</small></button>').join('');
  return '<section class="hero"><div><div class="eyebrow">TI3062 · Evaluación 4'+(project.meta.nn?' · Lista '+safe(project.meta.nn):'')+'</div><h1>'+safe(getName())+'</h1><p>Planifica el proyecto, documenta la implementación y genera tu informe técnico.</p><button class="btn" data-go="'+(project.meta.name?'plan':'project')+'">'+(project.meta.name?'Abrir planificación':'Completar datos del proyecto')+'</button></div><div class="ring" style="--pct:'+value+'%"><div><strong>'+value+'%</strong><small>Avance</small></div></div></section>'+
  '<div class="stats">'+stats+'</div><div class="grid"><section class="card"><h2>Estado de las tareas</h2>'+states.map(state=>{
   const count=tasks.filter(row=>row.state===state).length;
   return '<div class="status-line"><span>'+state+'</span><div class="bar" aria-hidden="true"><span style="width:'+(tasks.length?100*count/tasks.length:0)+'%"></span></div><strong>'+count+'</strong></div>';
  }).join('')+'<button class="btn small" data-go="plan">Ver cronograma</button></section>'+
- '<section class="card"><h2>Cobertura de la pauta</h2>'+check('Hitos',milestones.length,3)+check('Tareas',tasks.length,10)+check('Características clave',features.length,3)+check('Requerimientos funcionales',requirements.filter(row=>row.code.startsWith('RF-')).length,4)+check('Requerimientos no funcionales',requirements.filter(row=>row.code.startsWith('RNF-')).length,4)+check('Proveedores cloud',providers.length,2)+check('Controles NIST registrados',controls.length,3)+check('Pruebas obligatorias documentadas',verified,4)+check('Dimensiones CIA evaluadas',cia.length,3)+check('Ámbitos de Gobierno TI evaluados',governance.length,5)+check('Riesgos residuales',risks.length,3)+check('Acciones de mejora',improvements.length,3)+'</section></div>';
+ '<section class="card"><h2>Cobertura de la pauta</h2>'+check('Participantes registrados',project.participants.length,1)+check('Roles funcionales cubiertos',roles.filter(role=>project.participants.some(p=>hasRole(p,role))).length,3)+check('Hitos',milestones.length,3)+check('Tareas',tasks.length,10)+check('Características clave',features.length,3)+check('Requerimientos funcionales',requirements.filter(row=>row.code.startsWith('RF-')).length,4)+check('Requerimientos no funcionales',requirements.filter(row=>row.code.startsWith('RNF-')).length,4)+check('RF/RNF con definición completa',requirements.filter(r=>requirementTrace(r).complete).length,Math.max(requirements.length,8))+check('Proveedores cloud',providers.length,2)+check('Controles NIST registrados',controls.length,3)+check('Pruebas obligatorias documentadas (P1–P4)',mandatoryDocumented,4)+check('Pruebas de endurecimiento documentadas (P5–P8)',hardeningDocumented,4)+check('Dimensiones CIA evaluadas',cia.length,3)+check('Ámbitos de Gobierno TI evaluados',governance.length,5)+check('Riesgos residuales',risks.length,3)+check('Acciones de mejora',improvements.length,3)+'</section></div>'+dashboardExtra();
 }
 function fieldHtml(spec,row,key){
  const {key:name,label:text,type,required:must}=spec;
@@ -289,7 +416,7 @@ function fieldHtml(spec,row,key){
  let input;
  if(type==='textarea') input='<textarea'+attrs+' rows="3">'+safe(value)+'</textarea>';
  else if(type==='select'||type==='ref'){
-  const rows=type==='select'?spec.choices.map(choice=>[choice,choice]):project[spec.collection].filter(item=>spec.collection!==key||item.id!==row.id).map(item=>[item.id,label(item)]);
+  const rows=type==='select'?spec.choices.map(choice=>[choice,choice]):project[spec.collection].filter(item=>spec.collection!==key||item.id!==row.id).map(item=>[item.id,label(item)+(spec.collection==='participants'?' · '+item.roles:'')]);
   input='<select'+attrs+'><option value="">'+(must?'Seleccionar':type==='ref'?'Sin vínculo':'Seleccionar')+'</option>'+rows.map(([option,caption])=>'<option value="'+safe(option)+'"'+(value===option?' selected':'')+'>'+safe(caption)+'</option>').join('')+'</select>';
  }else if(type==='image'){
   input='<input'+attrs+' type="file" accept="image/png,image/jpeg,image/webp,image/gif" '+(value?'':'required')+'><small>PNG, JPG, WebP o GIF. Revisa que la captura esté libre de credenciales y secretos.</small>'+(validImage(value)?'<img alt="Captura actual" src="'+value+'">':'');
@@ -304,12 +431,13 @@ function detailsForm(key,title){
 }
 function rowSummary(key,row){
  const hints={
-  milestones:()=>[asDate(row.date),row.goal],tasks:()=>[row.role,row.owner,asDate(row.start)+' – '+asDate(row.end),refLabel('milestones',row.milestone)],
-  features:()=>[row.description],requirements:()=>[row.scope,row.description],providers:()=>[row.service,row.cost],
-  controls:()=>[row.layer,row.component,refLabel('requirements',row.requirement)],log:()=>[asDate(row.date),row.category,row.component,row.owner],
+  participants:()=>[row.roles,row.responsibilities,project.tasks.filter(t=>t.owner===row.id).length+' tareas asignadas'],
+  milestones:()=>[asDate(row.date),row.goal],tasks:()=>[row.role,refLabel('participants',row.owner),asDate(row.start)+' – '+asDate(row.end),refLabel('milestones',row.milestone)],
+  features:()=>[row.description],requirements:()=>[row.scope,row.priority,row.description,requirementTrace(row).coverage],providers:()=>[row.service,costText(row),row.cost],
+  controls:()=>[row.layer,row.component,refLabel('requirements',row.requirement),'Estado respaldado: '+controlTrace(row).effective],log:()=>[asDate(row.date),row.category,row.component,row.owner],
   evidence:()=>[row.description,refLabel('tasks',row.task),refLabel('controls',row.control)],tests:()=>[row.expected],
-  findings:()=>[row.class,row.description],cia:()=>[refLabel('controls',row.control),row.description],risks:()=>[row.impact],
-  governance:()=>[row.description],improvements:()=>[refLabel('controls',row.control),row.reason]
+  findings:()=>[row.class,row.state,row.description],cia:()=>[refLabel('controls',row.control),row.description],risks:()=>[riskText(row),row.impact],
+  governance:()=>[row.description],improvements:()=>[refLabel('risks',row.risk),refLabel('controls',row.control),row.reason],inventory:()=>[row.type,row.resourceId,row.privateIp,row.details]
  };
  return hints[key]().filter(Boolean).join(' · ');
 }
@@ -319,7 +447,7 @@ function collection(key){
  return '<section class="card"><div class="split"><h2>'+safe(schema.title)+' <span class="pill">'+rows.length+'</span></h2><button class="btn primary small" data-add="'+key+'">Añadir '+safe(schema.item)+'</button></div>'+
  (rows.length?'<div class="records">'+rows.map(row=>{
   const fixed=key==='tests'&&baseTests.some(([code])=>code===row.code);
-  return '<div class="record"><div><strong>'+safe(label(row))+' '+(row.state||row.level?pill(row.state||row.level):'')+
+  return '<div class="record"><div><strong>'+safe(label(row))+' '+(key==='risks'?pill(riskLevel(riskScore(row,true))):row.state||row.level?pill(row.state||row.level):'')+
      '</strong><small>'+safe(rowSummary(key,row))+'</small>'+(key==='evidence'&&validImage(row.image)?'<img src="'+row.image+'" alt="'+safe(row.title)+'" loading="lazy">':'')+
      '</div><div class="actions"><button class="btn small" data-edit="'+key+'" data-id="'+safe(row.id)+'">Editar</button>'+
      (fixed?'':'<button class="btn small danger" data-delete="'+key+'" data-id="'+safe(row.id)+'">Eliminar</button>')+'</div></div>';
@@ -328,7 +456,7 @@ function collection(key){
 function table(headers,rows,htmlColumns=[]){
  if(!rows.length) return '<p class="muted">Sin registros.</p>';
  return '<div class="table-wrap"><table><thead><tr>'+headers.map(text=>'<th scope="col">'+safe(text)+'</th>').join('')+'</tr></thead><tbody>'+
- rows.map(row=>'<tr>'+row.map((text,index)=>'<td>'+(htmlColumns.includes(index)?text:safe(text||'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ rows.map(row=>'<tr>'+row.map((text,index)=>'<td>'+(htmlColumns.includes(index)?text:safe(text===undefined||text===null||text===''?'—':text))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
 function schedule(){
  const tasks=[...project.tasks].sort((a,b)=>a.start.localeCompare(b.start));
@@ -339,22 +467,31 @@ function schedule(){
  const rows=tasks.map(row=>{
   const left=100*(day(row.start)-start)/(end-start+1);
   const width=100*(day(row.end)-day(row.start)+1)/(end-start+1);
-  return [row.title,row.role,row.owner,asDate(row.start),asDate(row.end),refLabel('tasks',row.dependency),row.state,
+  return [row.title,row.role,refLabel('participants',row.owner),asDate(row.start),asDate(row.end),refLabel('tasks',row.dependency),row.state,
    '<div class="timeline"><div class="bar" aria-hidden="true"><span style="left:'+left+'%;width:'+width+'%"></span></div></div>'];
  });
  return table(['Tarea','Rol','Responsable','Inicio','Término','Depende de','Estado','Período'],rows,[7]);
 }
+function numeric(value){return typeof value==='string'&&/^\d+(?:[.,]\d{1,2})?$/.test(value.trim())&&Number.isFinite(Number(value.replace(',','.')))?Number(value.replace(',','.')):null;}
+function costText(row,annual=false){const n=numeric(row?.monthly);return n!==null&&row.currency?new Intl.NumberFormat('es-CL',{style:'currency',currency:row.currency,currencyDisplay:'code',maximumFractionDigits:2}).format(n*(annual?12:1)):'Sin estimación numérica';}
+function weights(cloud=project.cloud){const result=cloudCriteria.map(([key,title,def])=>[key,title,cloud['w_'+key]?numeric(cloud['w_'+key]):def]);return result.every(([, ,w])=>w!==null&&w>=0&&w<=100)&&Math.abs(result.reduce((sum,[,,w])=>sum+w,0)-100)<0.00001?result:null;}
+function cloudScores(data=project){const rows=data.providers,w=weights(data.cloud);if(!w||rows.length<2)return {reason:'Registra dos alternativas y pesos válidos que sumen 100%.'};const currency=rows[0].currency;if(!currency||rows.some(r=>r.currency!==currency||numeric(r.monthly)===null||!r.estimateDate||!r.scoreReason||!r.region||!r.compute||!r.storage||!r.hours||!r.transfer||w.some(([k,,weight])=>k!=='cost'&&weight>0&&!scoreOptions.includes(r['score_'+k]))))return {reason:'Completa costos en la misma moneda, fecha, configuración, puntuaciones y justificación para todos los proveedores.'};const min=Math.min(...rows.map(r=>numeric(r.monthly)));const results=rows.map(r=>({row:r,score:w.reduce((sum,[k,,weight])=>sum+(weight===0?0:weight*(k==='cost'?(numeric(r.monthly)===0?1:min/numeric(r.monthly)):Number(r['score_'+k])/5)),0)})).sort((a,b)=>b.score-a.score);return {results};}
+function cloudRanking(){const ranking=cloudScores();return '<p>Pesos: '+safe((weights()||[]).map(([,t,w])=>t+' '+w+'%').join(' · '))+'</p><p>Escala: 1 deficiente, 5 excelente. Costo = menor costo / costo del proveedor (si ambos son cero, 1). Puntaje = suma ponderada sobre 100. No sustituye la decisión técnica ni la exigencia de AWS Academy.</p>'+(!ranking.results?'<p class="muted">'+safe(ranking.reason)+'</p>':table(['Proveedor','Puntaje / 100','Resultado'],ranking.results.map((r,i)=>[r.row.title,r.score.toFixed(2),Math.abs(r.score-ranking.results[0].score)<1e-8?'Mayor puntuación (referencial)':'Alternativa'])));}
 function comparison(){
  if(!project.providers.length) return '<p class="muted">Sin registros.</p>';
- const criteria=[['service','Servicios equivalentes'],['security','Seguridad'],['availability','Disponibilidad'],
-  ['cost','Costo mensual'],['source','Fuente del costo'],['benefits','Beneficios'],['limits','Limitaciones'],['risks','Riesgos']];
+ const criteria=[['service','Servicios equivalentes'],['region','Región'],['compute','Cómputo'],['storage','Almacenamiento'],['hours','Horas mensuales'],['transfer','Transferencia'],['security','Seguridad'],['availability','Disponibilidad'],['estimateDate','Fecha de estimación'],['extras','Extras y exclusiones'],['benefits','Beneficios'],['limits','Limitaciones'],['risks','Riesgos'],['scoreReason','Fundamento de puntuaciones']];
  const rows=criteria.map(([key,title])=>[title,...project.providers.map(row=>safe(row[key]||'—'))]);
- rows[4]=['Fuente del costo',...project.providers.map(row=>{
-  const source=webUrl(row.source);
-  return source?'<a href="'+safe(source)+'" target="_blank" rel="noopener noreferrer">Calculadora oficial</a>':'—';
- })];
+ rows.push(['Costo mensual',...project.providers.map(row=>safe(costText(row)))],['Costo anual (×12)',...project.providers.map(row=>safe(costText(row,true)))],['Notas de costo',...project.providers.map(row=>safe(row.cost||'—'))],['Fuente del costo',...project.providers.map(row=>{const source=webUrl(row.source);return source?'<a href="'+safe(source)+'" target="_blank" rel="noopener noreferrer">Calculadora oficial</a>':'—';})]);
  return table(['Criterio',...project.providers.map(row=>row.title)],rows,project.providers.map((_,index)=>index+1));
 }
+function riskScore(row,residual=false){const p=row[residual?'resProbability':'probability'],i=row[residual?'resSeverity':'severity'];return scoreOptions.includes(p)&&scoreOptions.includes(i)?Number(p)*Number(i):null;}
+function riskLevel(n){return n===null?'Sin valorar':n<=4?'Bajo':n<=9?'Medio':n<=16?'Alto':'Crítico';}
+function riskText(row){const a=riskScore(row),b=riskScore(row,true);return 'Inherente: '+(a??'—')+' · Residual: '+(b??'—')+' ('+riskLevel(b)+')';}
+function riskMatrix(){return '<p>Escala 1–5: probabilidad desde rara hasta casi segura; impacto desde menor hasta crítico. P × I: 1–4 bajo, 5–9 medio, 10–16 alto, 17–25 crítico. Las valoraciones son decisiones documentadas, no mediciones automáticas.</p>'+table(['Probabilidad ↓ / Impacto →','1','2','3','4','5'],[5,4,3,2,1].map(p=>[String(p),...[1,2,3,4,5].map(i=>{const matches=project.risks.filter(r=>Number(r.resProbability)===p&&Number(r.resSeverity)===i);const n=p*i;return '<div class="risk-cell risk-'+riskLevel(n)+'"><strong>'+n+'</strong><small>'+safe(matches.map(label).join('; ')||'—')+'</small></div>';})]),[1,2,3,4,5])+table(['Riesgo','Inherente','Residual','Nivel residual','Tratamiento','Mejoras vinculadas'],project.risks.map(r=>[r.title,String(riskScore(r)??'—'),String(riskScore(r,true)??'—'),riskLevel(riskScore(r,true)),r.treatment,project.improvements.filter(m=>m.risk===r.id).map(label).join('; ')]));}
+function findingsMatrix(){return table(['Hallazgo','Clasificación','Estado','Riesgo','Revalidación','Mejoras'],project.findings.map(r=>[r.title,r.class,r.state||'Sin definir',refLabel('risks',r.risk),refLabel('tests',r.retest),project.improvements.filter(m=>m.finding===r.id).map(label).join('; ')]));}
+function dashboardExtra(){const selected=project.providers.find(p=>p.id===project.cloud.provider);return '<div class="grid"><section class="card"><h2>Identificación y entrega</h2>'+reportFields(metaFields,project.meta)+'</section><section class="card"><h2>Costos estimados del proveedor seleccionado</h2><p>'+safe(selected?.title||'Sin selección')+'</p><p><strong>Mensual:</strong> '+safe(costText(selected||{}))+'</p><p><strong>Anual:</strong> '+safe(costText(selected||{},true))+'</p><p>Estimaciones comerciales; no representan cargos de AWS Academy.</p><button class="btn small" data-go="cloud">Ver alternativas</button></section></div><section class="card"><h2>Estado de infraestructura registrado</h2>'+table(['Estado','Recursos'],['Planificado','Operativo','Detenido','Retirado','Sin verificar'].map(state=>[state,String(project.inventory.filter(r=>r.state===state).length)]))+'<button class="btn small" data-go="readiness">Revisar entrega</button></section>';}
+function topologyWarnings(){const t=mapState(),nn=project.meta.nn||'NN';const names=['IGW-'+nn,'web-'+nn,'bd-'+nn,'sg-web-'+nn,'sg-bd-'+nn];const missing=names.filter(n=>!t.nodes.some(x=>x.name===n));const bd=t.nodes.filter(n=>n.type==='database'||n.name==='bd-'+nn);const internet=t.nodes.filter(n=>['internet','gateway'].includes(n.type));const bad=t.links.some(l=>bd.some(n=>n.id===l.from||n.id===l.to)&&internet.some(n=>n.id===l.from||n.id===l.to));return '<p>Revisión orientativa del diagrama, no consulta a AWS. Confirma rutas, IP y asociaciones reales con evidencias.</p><p>'+safe(missing.length?'Nombres esperados no encontrados: '+missing.join(', '):'Nombres principales encontrados.')+'</p><p>'+safe(bad?'Advertencia: conexión directa entre Internet/IGW y BD.':'No se detecta conexión directa Internet/IGW–BD.')+'</p><p>'+safe(t.zones?'Zonas VPC y subredes visibles.':'Activa las zonas para representar la segmentación.')+'</p>';}
+function readiness(){const tests=project.tests;const documented=t=>t&&t.state!=='Pendiente'&&t.command&&t.actual&&project.evidence.some(e=>e.id===t.evidence&&validImage(e.image))&&project.controls.some(c=>c.id===t.control);const rows=[['Identificación',project.meta.nn==='15'&&project.meta.student&&project.meta.company&&project.meta.deadline,'Completar datos y número de lista.'],['Planificación',project.milestones.length>=3&&project.tasks.length>=10&&roles.every(role=>project.participants.some(p=>hasRole(p,role))),'3 hitos, 10 tareas y roles.'],['Caso y RF/RNF',project.features.length>=3&&project.features.length<=5&&['RF-','RNF-'].every(prefix=>project.requirements.filter(r=>r.code.startsWith(prefix)&&requirementTrace(r).complete).length>=4),'3–5 características y 4 RF/4 RNF completos.'],['Cloud',project.providers.length>=2&&project.providers.some(p=>/\bAWS\b|Amazon Web Services/i.test(p.title))&&project.cloud.provider&&project.cloud.justification&&project.providers.every(p=>numeric(p.monthly)!==null&&p.currency&&p.source),'2 proveedores, fuentes y selección justificada.'],['NIST',project.controls.filter(c=>controlTrace(c).effective==='Verificado').length>=3,'Verificar todos los controles aplicables, no solo el mínimo.'],['Implementación',false,'Revisión manual: VPC, rutas, SG, UFW, SSH, MFA, LUKS, auditd, respaldo, restauración, snapshots y evidencias.'],['P1–P4',baseTests.slice(0,4).every(([code])=>documented(tests.find(t=>t.code===code))),'Pruebas obligatorias documentadas.'],['P5–P8',baseTests.slice(4).every(([code])=>documented(tests.find(t=>t.code===code))),'Pruebas de endurecimiento documentadas.'],['CIA y Gobierno TI',dimensions.every(x=>project.cia.some(r=>r.title===x))&&areas.every(x=>project.governance.some(r=>r.title===x)),'Tres dimensiones y cinco ámbitos.'],['Riesgos y mejoras',project.risks.filter(r=>riskScore(r,true)!==null).length>=3&&project.improvements.filter(m=>m.risk&&m.control).length>=3,'Tres riesgos valorados y tres mejoras vinculadas.'],['Publicación, Git y defensa',false,'Verificar URL, 15 commits reales en 3 días, JSON público, PDF y AWS accesible.']];return header('Revisión de entrega','Comprobaciones documentales orientativas; no equivalen a puntaje ni cumplimiento certificado.')+'<section class="card">'+table(['Área','Estado documental','Verificación'],rows.map(([n,ok,d])=>[n,ok?'Registros mínimos presentes':'Pendiente / revisar',d]))+'</section>';}
 function webUrl(value){
  try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}
 }
@@ -373,6 +510,7 @@ function reportList(key,skip=[]){
  const rows=project[key];
  if(!rows.length) return '<p class="muted">Sin registros.</p>';
  return rows.map(row=>'<article><h4>'+safe(label(row))+'</h4>'+reportFields(schema.fields,row,['title','code',...skip])+
+  (key==='controls'?'<p><strong>Nombre de catálogo / familia</strong> · '+safe(controlTrace(row).entry?controlTrace(row).entry.title+' · '+controlTrace(row).entry.family+' · '+nistFamilies[controlTrace(row).entry.family]:'No identificado en el catálogo incorporado')+'</p>':'')+
   (key==='evidence'&&validImage(row.image)?'<figure><img src="'+row.image+'" alt="'+safe(row.title)+'"></figure>':'')+'</article>').join('');
 }
 function reportSection(number,title,body){
@@ -381,32 +519,35 @@ function reportSection(number,title,body){
 function sub(title,body){return '<h3>'+title+'</h3>'+body;}
 function reportHTML(prefix='report'){
  const meta=project.meta;
- const labels=[['Estudiante',meta.student],['Número de lista',meta.nn],['Fecha de generación',today()],['URL del sistema',meta.site],['URL del repositorio',meta.repo]];
+ const labels=[['Estudiante',meta.student],['Número de lista',meta.nn],['Docente',meta.teacher],['Empresa',meta.company],['Fecha de entrega',asDate(meta.deadline)],['Fecha de generación',today()],['URL del sistema',meta.site],['URL del repositorio',meta.repo]];
  return '<div class="report-paper"><section class="cover"><p>TI3062 · Evaluación 4</p><h1>'+safe(getName())+'</h1><p>Informe técnico del proyecto integrador</p>'+
   labels.map(([title,value])=>'<p><strong>'+title+'</strong> · '+safe(value||'Pendiente')+'</p>').join('')+'</section>'+
-  reportSection(1,'Planificación y gestión','<p><strong>Avance</strong> · '+progress()+'%</p>'+sub('Hitos',reportList('milestones'))+sub('Cronograma y tareas por rol',schedule())+
+  reportSection(1,'Planificación y gestión','<p><strong>Avance</strong> · '+progress()+'%</p>'+sub('Participantes y responsabilidades',reportList('participants'))+sub('Hitos',reportList('milestones'))+sub('Cronograma y tareas por rol',schedule())+
    sub('Detalle de tareas',reportList('tasks')))+
-  reportSection(2,'Problemática y requerimientos',reportFields(caseFields,project.case)+sub('Características clave',reportList('features'))+sub('Requerimientos funcionales y no funcionales',reportList('requirements')))+
-  reportSection(3,'Alternativas cloud',sub('Comparación de proveedores',comparison())+sub('Selección justificada',reportFields(cloudFields,project.cloud)))+
-  reportSection(4,'Controles NIST',sub('Componentes, controles y capas',reportList('controls')))+
+  reportSection(2,'Problemática y requerimientos',reportFields(caseFields,project.case)+sub('Características clave',reportList('features'))+sub('Requerimientos funcionales y no funcionales',reportList('requirements'))+sub('Matriz de trazabilidad RF/RNF',requirementMatrix()))+
+  reportSection(3,'Alternativas cloud',sub('Comparación de proveedores',comparison())+sub('Evaluación ponderada',cloudRanking())+sub('Selección justificada',reportFields(cloudFields,project.cloud)))+
+  reportSection(4,'Controles NIST',sub('Componentes, controles y capas',reportList('controls'))+sub('Trazabilidad y estado respaldado',controlMatrix())+'<p>Los estados respaldados representan cobertura documental del alcance registrado, no certificación NIST.</p>')+
   reportSection(5,'Implementación',(meta.aws?'<p><strong>URL de la aplicación en AWS</strong> · '+safe(meta.aws)+'</p>':'')+
-   reportFields(buildFields,project.build)+mapReport(prefix+'-map')+sub('Bitácora',reportList('log'))+sub('Evidencias adjuntas',reportList('evidence')))+
-  reportSection(6,'Validación',sub('Pruebas y verificación de controles',reportList('tests'))+sub('Hallazgos y contraste con NIST',reportList('findings')))+
-  reportSection(7,'Evaluación final',sub('Análisis CIA',reportList('cia'))+sub('Riesgos residuales',reportList('risks'))+sub('Gobierno TI',reportList('governance'))+sub('Acciones de mejora',reportList('improvements')))+'</div>';
+   reportFields(buildFields,project.build)+mapReport(prefix+'-map')+sub('Revisión orientativa del diagrama',topologyWarnings())+sub('Inventario de infraestructura',reportList('inventory'))+sub('Bitácora',reportList('log'))+sub('Evidencias adjuntas',reportList('evidence')))+
+  reportSection(6,'Validación',sub('Pruebas y verificación de controles',reportList('tests'))+sub('Hallazgos y contraste con NIST',reportList('findings'))+sub('Trazabilidad de hallazgos',findingsMatrix()))+
+  reportSection(7,'Evaluación final',sub('Análisis CIA',reportList('cia'))+sub('Riesgos residuales',reportList('risks'))+sub('Matriz de riesgos',riskMatrix())+sub('Gobierno TI',reportList('governance'))+sub('Acciones de mejora',reportList('improvements')))+'</div>';
 }
 function render(focus=false){
  const main=$('main');
  const views={
   dashboard,
   project:()=>header('Datos del proyecto','Completa la portada y las referencias de tu entrega.')+detailsForm('meta','Identificación'),
-  plan:()=>header('Planificación','Organiza los hitos, las fechas y el trabajo por rol.')+collection('milestones')+collection('tasks')+'<section class="card"><h2>Cronograma</h2>'+schedule()+'</section>',
-  case:()=>header('Problemática y requerimientos','Describe qué resolverá la aplicación del caso y cómo verificarás sus requisitos.')+detailsForm('case','Contexto y alcance')+collection('features')+collection('requirements'),
-  cloud:()=>header('Alternativas cloud','Compara AWS con otro proveedor y documenta la decisión.')+collection('providers')+'<section class="card"><h2>Comparación</h2>'+comparison()+'</section>'+detailsForm('cloud','Selección'),
-  nist:()=>header('Controles NIST','Relaciona cada control con el riesgo, el requerimiento y el punto de aplicación.')+collection('controls'),
+  participants:()=>header('Participantes y responsabilidades','Registra personas reales y los roles que asumen en el proyecto.')+'<div class="notice">La evaluación es individual: una misma persona puede asumir Administración, Desarrollo y Auditoría. No es necesario inventar integrantes.</div>'+collection('participants')+'<section class="card"><h2>Responsabilidades por rol</h2>'+table(['Rol','Participantes','Tareas asignadas'],roles.map(role=>[role,project.participants.filter(p=>hasRole(p,role)).map(p=>p.title).join(', ')||'Sin asignar',String(project.tasks.filter(t=>t.role===role).length)]))+'</section>',
+  plan:()=>header('Planificación','Organiza los hitos, las fechas y el trabajo por rol.')+'<div class="notice split"><span>Asigna cada tarea a un participante registrado y a uno de sus roles.</span><button class="btn small" data-go="participants">Gestionar participantes</button></div>'+collection('milestones')+collection('tasks')+'<section class="card"><h2>Cronograma</h2>'+schedule()+'</section>',
+  case:()=>header('Problemática y requerimientos','Describe qué resolverá la aplicación del caso y cómo verificarás sus requisitos.')+detailsForm('case','Contexto y alcance')+collection('features')+collection('requirements')+requirementOverview(),
+  cloud:()=>header('Alternativas cloud','Compara AWS con otro proveedor y documenta la decisión.')+collection('providers')+'<section class="card"><h2>Comparación</h2>'+comparison()+'</section>'+detailsForm('cloud','Selección y pesos')+'<section class="card"><h2>Evaluación ponderada</h2>'+cloudRanking()+'</section>',
+  inventory:()=>header('Inventario de infraestructura','Registro manual de recursos reales o planificados; no conectado a AWS.')+collection('inventory'),
+  readiness,
+  nist:()=>header('Controles NIST','Relaciona cada control con el riesgo, el requerimiento y el punto de aplicación.')+collection('controls')+controlOverview(),
   build:()=>header('Implementación','Documenta la infraestructura de AWS y adjunta sus evidencias.')+'<div class="notice split"><span>Agrega el diagrama al informe desde el mapa de infraestructura.</span><button class="btn small" data-go="topology">Abrir mapa</button></div>'+detailsForm('build','Infraestructura y disponibilidad')+collection('evidence')+collection('log'),
   topology:mapView,
-  validation:()=>header('Validación','Registra la ejecución, las evidencias y los hallazgos de cada prueba.')+collection('tests')+collection('findings'),
-  closing:()=>header('Evaluación final','Documenta los efectos de los controles y las mejoras del proyecto.')+collection('cia')+collection('risks')+collection('governance')+collection('improvements'),
+  validation:()=>header('Validación','Registra la ejecución, las evidencias y los hallazgos de cada prueba.')+collection('tests')+collection('findings')+'<section class="card"><h2>Trazabilidad de hallazgos</h2>'+findingsMatrix()+'</section>',
+  closing:()=>header('Evaluación final','Documenta los efectos de los controles y las mejoras del proyecto.')+collection('cia')+collection('risks')+'<section class="card"><h2>Matriz de riesgos</h2>'+riskMatrix()+'</section>'+collection('governance')+collection('improvements'),
   report:()=>header('Informe técnico','Revisa el documento que se genera con los datos guardados.')+
    '<div class="notice">Selecciona <strong>Guardar como PDF</strong> en el destino de la ventana de impresión.</div><div class="actions" style="margin-bottom:13px"><button class="btn primary" id="print-button">Generar PDF</button></div><div class="preview">'+reportHTML()+'</div>'
  };
@@ -416,8 +557,9 @@ function render(focus=false){
  if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
 }
 function openEditor(key,existing){
+ if(key==='tasks'&&!project.participants.length){notify('Registra primero un participante.');current='participants';render(true);return;}
  const schema=schemas[key];
- const row=existing||{};
+ const row=existing||(key==='requirements'?{state:'Pendiente',priority:'Sin definir'}:key==='controls'?{state:'Pendiente'}:key==='findings'?{state:'Abierto'}:key==='improvements'?{state:'Propuesta'}:key==='inventory'?{state:'Planificado'}:{});
  const fixed=key==='tests'&&baseTests.some(([code])=>code===row.code);
  const fields=schema.fields.map(spec=>fieldHtml(spec,row,key)).join('');
  const dialog=$('editor');
@@ -451,9 +593,15 @@ function checkRow(key,row,data){
  if(key==='requirements'&&(!/^(RF|RNF)-[0-9]{2,}$/.test(row.code)||duplicates('code'))) throw new Error('Usa un identificador único RF-XX o RNF-XX.');
  if(key==='tests'&&(!/^P[1-9][0-9]*$/.test(row.code)||duplicates('code'))) throw new Error('Usa un ID de prueba único, como P9.');
  if(key==='tests'&&row.state!=='Pendiente'&&(!row.command||!row.actual||!row.control||!row.evidence)) throw new Error('Para registrar un resultado, agrega el comando, el resultado obtenido, el control y la evidencia.');
- if(key==='controls'&&duplicates('code')) throw new Error('Ese código NIST ya está registrado.');
+ if(key==='controls'&&data.controls.some(item=>item.id!==row.id&&normalizeNistCode(item.code)&&normalizeNistCode(item.code)===normalizeNistCode(row.code))) throw new Error('Ese código NIST ya está registrado.');
  if(['cia','governance'].includes(key)&&duplicates('title')) throw new Error('Ese ámbito ya está registrado.');
+ if(key==='participants'){
+  if(!participantRoles.includes(row.roles)) throw new Error('Selecciona los roles funcionales del participante.');
+  if(data.tasks.some(task=>task.owner===row.id&&!hasRole(row,task.role))) throw new Error('Reasigna las tareas vinculadas antes de retirar un rol del participante.');
+ }
  if(key==='tasks'){
+  const participant=data.participants.find(p=>p.id===row.owner);
+  if(!hasRole(participant,row.role)) throw new Error('El responsable debe estar registrado y tener asignado el rol de la tarea.');
   if(row.start>row.end) throw new Error('La fecha de término debe ser igual o posterior al inicio.');
   const seen=new Set([row.id]);
   let dependency=row.dependency;
@@ -463,6 +611,7 @@ function checkRow(key,row,data){
    dependency=data.tasks.find(item=>item.id===dependency)?.dependency;
   }
  }
+ if(key==='providers'&&row.monthly&&(numeric(row.monthly)===null||!row.currency)) throw new Error('Costo mensual o moneda inválidos.');
  if(key==='evidence'&&!row.task&&!row.control) throw new Error('Vincula la evidencia a una tarea o a un control NIST.');
 }
 function validDate(value){
@@ -472,6 +621,7 @@ function validDate(value){
 }
 function fromJSON(input){
  if(!input||input.version!==1) throw new Error('Selecciona un archivo JSON exportado desde este sistema.');
+ input=ensureExtended(ensureControls(ensureRequirements(ensureParticipants(input))));
  const output={version:1,topology:checkedMap(input.topology)};
  function clean(row,fields,enforceRequired){
   if(!row||typeof row!=='object'||Array.isArray(row)) throw new Error('El archivo contiene un registro inválido.');
@@ -491,6 +641,7 @@ function fromJSON(input){
   return result;
  }
  for(const [key,fields] of Object.entries(forms)) output[key]=clean(input[key],fields,false);
+ if(!weights(output.cloud)) throw new Error('Los pesos cloud del JSON deben sumar 100%.');
  for(const key of lists){
   if(!Array.isArray(input[key])) throw new Error('Faltan los registros de «'+schemas[key].title+'».');
   const ids=new Set();
@@ -513,8 +664,8 @@ function fromJSON(input){
    checkRow(key,row,output);
   }
  }
- if(!baseTests.every(([code])=>output.tests.some(row=>row.code===code))) throw new Error('El JSON debe incluir las pruebas P1 a P4.');
- return output;
+ if(!baseTests.slice(0,4).every(([code])=>output.tests.some(row=>row.code===code))) throw new Error('El JSON debe incluir las pruebas P1 a P4.');
+ return ensureBaseTests(output);
 }
 function referenceTo(key,value){
  for(const [form,fields] of Object.entries(forms)){
@@ -559,6 +710,7 @@ document.addEventListener('submit',event=>{
    if(form.dataset.meta){
     const key=form.dataset.meta;
     const values=await formValues(form,forms[key]);
+    if(key==='cloud'&&!weights(values)) throw new Error('Los pesos deben sumar 100% y estar entre 0 y 100.');
     await commit({...project,[key]:values});
    }else{
     const key=form.dataset.collection;
@@ -566,6 +718,19 @@ document.addEventListener('submit',event=>{
     const values=await formValues(form,schemas[key].fields,existing);
     const row={...values,id:existing?.id||id()};
     if(row.code) row.code=row.code.toUpperCase();
+    if(key==='controls'){
+     row.code=normalizeNistCode(row.code);
+     if(!row.code) throw new Error('Usa un código NIST válido, por ejemplo AC-6 o IA-2(1).');
+     if(row.state!=='No aplicable'&&!row.requirement) throw new Error('Vincula un requerimiento al control aplicable.');
+     if(['No aplicable','Parcialmente implementado'].includes(row.state)&&!row.limitations?.trim()) throw new Error('Documenta la justificación o las brechas del control.');
+     const trace=controlTrace(row);
+     if(row.state==='Implementado'&&!trace.implementation) throw new Error('Para declarar implementado, completa configuración, alcance, CIA y vincula evidencia a un control activo. Guarda primero como pendiente o en curso.');
+     if(row.state==='Verificado'&&!trace.verification) throw new Error('Para declarar verificado, completa la implementación y vincula pruebas aprobadas con evidencia, sin pruebas pendientes o fallidas.');
+    }
+    if(key==='providers'&&(numeric(row.monthly)===null||!row.currency||!row.estimateDate)) throw new Error('Ingresa un costo mensual numérico, moneda y fecha de estimación.');
+    if(key==='risks'&&(riskScore(row)===null||riskScore(row,true)===null)) throw new Error('Completa las cuatro valoraciones de probabilidad e impacto.');
+    if(key==='improvements'&&['Implementada','Verificada'].includes(row.state)&&!row.evidence) throw new Error('Vincula evidencia antes de declarar la mejora implementada.');
+    if(key==='requirements'&&(!row.justification||!row.acceptance||row.priority==='Sin definir')) throw new Error('Define la prioridad, la justificación y un criterio de aceptación verificable.');
     checkRow(key,row,project);
     const rows=existing?project[key].map(item=>item.id===row.id?row:item):[...project[key],row];
     await commit({...project,[key]:rows});
@@ -634,7 +799,7 @@ $('import-file').addEventListener('change',event=>{
   const next=fromJSON(decoded);
   const hasData=mapState().nodes.length||Object.keys(project.meta).length||Object.keys(project.case).length||
    Object.keys(project.cloud).length||Object.keys(project.build).length||
-   lists.some(key=>key==='tests'?project.tests.length!==4||project.tests.some(row=>row.command||row.actual||row.control||row.evidence||
+   lists.some(key=>key==='tests'?project.tests.length!==baseTests.length||project.tests.some(row=>row.command||row.actual||row.control||row.evidence||
     !baseTests.some(([code,title,objective,expected])=>row.code===code&&row.title===title&&row.objective===objective&&row.expected===expected)):project[key].length);
   if(hasData&&!confirm('La importación reemplazará el proyecto abierto. ¿Continuar?')) return;
   await commit(next);
@@ -1939,9 +2104,9 @@ function templateMap(){
   ['ec2','web-'+nn,'EC2 · Aplicación web',557,320],
   ['database','bd-'+nn,'EC2 · Base de datos',821,320],
   ['route','Rutas públicas','0.0.0.0/0 → IGW',319,320],
-  ['route','Rutas privadas','Ruta local',821,148],
+  ['route','Rutas privadas','Ruta local · sin Internet',821,420],
   ['security','sg-web-'+nn,'HTTP/HTTPS · SSH admin',557,453],
-  ['security','sg-bd-'+nn,'BD y SSH desde web',821,453]
+  ['security','sg-bd-'+nn,'BD y SSH desde web',821,485]
  ].map(([type,name,detail,x,y])=>({id:id(),type,name,detail,x,y}));
  const links=[[0,1,'Internet'],[1,4,'Ruta pública'],[4,2,''],[2,3,'Puerto BD'],[2,6,''],[5,3,'Asociación'],[3,7,'']].map(([from,to,label])=>({id:id(),from:nodes[from].id,to:nodes[to].id,label}));
  return {nodes,links,zones:true};
@@ -2039,12 +2204,12 @@ function mapView(){
  return header('Mapa de infraestructura','Arrastra componentes al lienzo, conéctalos y organiza tu arquitectura cloud.')+
  '<section class="card map-card"><div class="map-toolbar split"><div class="actions"><button class="btn primary" data-map-action="connect" aria-pressed="'+mapConnecting+'">'+(mapConnecting?'Cancelar conexión':'Conectar componentes')+'</button>'+
  '<button class="btn" data-map-action="template">Cargar plantilla AWS</button><button class="btn" data-map-action="download" '+(!topology.nodes.length?'disabled':'')+'>Descargar SVG</button></div>'+
- '<label class="map-option"><input type="checkbox" id="topology-animation" '+(mapAnimation?'checked':'')+'> Animar conexiones</label></div>'+
+ '<label class="map-option"><input type="checkbox" id="topology-zones" '+(topology.zones?'checked':'')+'> Mostrar zonas</label><label class="map-option"><input type="checkbox" id="topology-animation" '+(mapAnimation?'checked':'')+'> Animar conexiones</label></div>'+
  '<div class="map-workspace"><div class="map-palette" aria-label="Componentes disponibles"><h2>Componentes</h2>'+Object.entries(mapTypes).map(([type,[title,icon,color]])=>
  '<button class="map-tool" draggable="true" data-map-type="'+type+'"><span style="--type-color:'+color+'">'+icon+'</span>'+title+'</button>').join('')+'</div>'+
  '<div class="map-stage"><div id="map-status" class="map-status" role="status">'+(mapConnecting?(mapSelected?'Selecciona el destino de la conexión.':'Selecciona el origen de la conexión.'):(topology.nodes.length?'Mueve los componentes o selecciónalos para editar.':'Arrastra un componente o selecciónalo en la lista.'))+'</div>'+
  '<div class="map-scroll">'+mapSVG(topology,'editor',true)+'</div><div class="map-summary">'+topology.nodes.length+' componentes · '+topology.links.length+' conexiones</div></div></div></section>'+
- '<section class="card"><h2>Detalles del mapa</h2><div id="map-inspector">'+mapInspector()+'</div></section>';
+ '<section class="card"><h2>Detalles del mapa</h2><div id="map-inspector">'+mapInspector()+'</div></section><section class="card"><h2>Revisión de segmentación</h2>'+topologyWarnings()+'</section>';
 }
 function mapReport(prefix){
  const topology=mapState();
@@ -2127,6 +2292,7 @@ document.addEventListener('click',event=>{
  }
 });
 document.addEventListener('change',event=>{
+ if(event.target.id==='topology-zones'){saveMap({...mapState(),zones:event.target.checked});return;}
  if(event.target.id==='control-catalog'){
   const form=event.target.form;
   const entry=nistByCode.get(event.target.value);
@@ -2233,6 +2399,8 @@ document.addEventListener('submit',event=>{
  try{
   db=await openDatabase();
   project=(await storedProject())||project;
+  const upgraded=ensureExtended(ensureControls(ensureRequirements(ensureBaseTests(ensureParticipants(project)))));
+  if(upgraded!==project) await commit(upgraded);
  }catch{
   db=null;
   $('storage-label').textContent='Almacenamiento no disponible. Exporta el JSON antes de cerrar.';
