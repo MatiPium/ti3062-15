@@ -1,0 +1,2245 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto Integrador · Gestión Cloud</title>
+<style>
+:root{color-scheme:light;--nav:#111d2c;--nav2:#192839;--ink:#172534;--muted:#526374;--line:#dce5e9;--bg:#f3f7f8;--paper:#fff;--accent:#a9efd1;--green:#09624b;--red:#a73648;--shadow:0 8px 26px #1a344008;font:16px/1.5 system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink)}button,input,select,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #229a77;outline-offset:3px}button:disabled{opacity:.55;cursor:wait}.shell{display:grid;grid-template-columns:246px minmax(0,1fr);min-height:100vh}.sidebar{background:var(--nav);color:#eef7fb;padding:29px 17px;position:sticky;top:0;height:100dvh;overflow:auto;display:flex;flex-direction:column}.brand{display:flex;gap:11px;align-items:center;padding:0 8px 24px}.brand-mark{width:40px;height:40px;display:grid;place-items:center;background:var(--accent);color:#103729;border-radius:12px;font-weight:850;font-size:.84rem}.brand strong,.brand small{display:block}.brand small,.side-footer{color:#afc1ce;font-size:.82rem}.nav{display:grid;gap:4px}.nav button{background:transparent;color:#c6d4df;text-align:left;border:0;border-radius:9px;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:.91rem}.nav button span{width:20px;text-align:center;color:#9db7c8}.nav button:hover{background:#23364b}.nav button[aria-current]{background:#264237;color:#d0fbe7;font-weight:700}.nav button[aria-current] span{color:var(--accent)}.side-footer{margin-top:auto;padding:20px 9px 0}.top{background:var(--paper);border-bottom:1px solid var(--line);min-height:70px;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px clamp(18px,3.6vw,52px)}.crumb{color:var(--muted);font-size:.88rem}.top-actions,.actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:white;color:var(--ink);border-radius:8px;min-height:39px;padding:7px 13px;font-size:.875rem;font-weight:680;text-decoration:none}.btn:hover{background:#f0f7f5}.btn.primary{background:#0b644e;border-color:#0b644e;color:#fff}.btn.primary:hover{background:#084d3d}.btn.danger{color:var(--red)}.btn.small{min-height:33px;padding:4px 9px}.content{padding:29px clamp(18px,3.6vw,52px) 55px;max-width:1560px;margin:auto}.hero{display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 100% 0,#1a5b54,transparent 66%),linear-gradient(118deg,#142a3a,#173643);color:#f3fbfb;padding:clamp(23px,4vw,46px);border-radius:18px;margin-bottom:20px}.hero h1{margin:5px 0 8px;font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.045em;line-height:1.1;overflow-wrap:anywhere}.hero p{margin:0 0 18px;color:#cbdde0;max-width:53ch}.hero .btn{background:var(--accent);border-color:var(--accent);color:#103729}.eyebrow{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;font-weight:750;color:#b0ebd6}.ring{height:125px;width:125px;border-radius:100%;display:grid;place-items:center;background:conic-gradient(var(--accent) var(--pct),#ffffff26 0);padding:9px}.ring>div{background:#1b414a;border-radius:100%;height:100%;width:100%;display:grid;place-content:center;text-align:center}.ring strong{font-size:1.8rem;line-height:1.12}.ring small{color:#d4e7e7;font-size:.73rem}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}.stat,.card{background:var(--paper);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}.stat{text-align:left;color:inherit;padding:16px}.stat:hover{border-color:#80bfa9}.stat span,.stat small{display:block;color:var(--muted);font-size:.82rem}.stat strong{display:block;font-size:1.75rem;margin:2px 0;line-height:1.25}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.card{padding:19px;margin-bottom:15px;min-width:0}.card h2{font-size:1.12rem;margin:0 0 8px}.card p{margin:5px 0;color:var(--muted)}.split{display:flex;align-items:center;justify-content:space-between;gap:12px}.split h2{margin:0}.muted{color:var(--muted)}.check-row{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #edf1f2;font-size:.91rem}.check-row:last-child{border-bottom:0}.pill{display:inline-flex;align-items:center;border-radius:999px;padding:3px 8px;background:#eef2f5;color:#425463;font-size:.75rem;font-weight:730;white-space:nowrap}.pill.good{background:#dff6eb;color:#075842}.pill.warn{background:#fff0d3;color:#765215}.pill.bad{background:#fae6e8;color:#912738}.bar{height:8px;background:#e9f0f2;border-radius:8px;overflow:hidden}.bar span{display:block;height:100%;background:#24876b;border-radius:8px}.status-line{display:grid;grid-template-columns:102px 1fr 28px;align-items:center;gap:9px;margin:15px 0;font-size:.84rem}.heading{margin:0 0 23px}.heading h1{font-size:clamp(1.7rem,3vw,2.35rem);line-height:1.1;margin:0 0 8px;letter-spacing:-.04em}.heading p{margin:0;color:var(--muted)}.records{margin-top:13px}.record{border-top:1px solid #eaf0f1;padding:11px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:start}.record strong,.record small{display:block;overflow-wrap:anywhere}.record small{color:var(--muted);font-size:.84rem}.empty{padding:11px 0 0}.forms{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:grid;align-content:start;gap:5px;min-width:0}.field.full{grid-column:1/-1}.field label{font-size:.88rem;font-weight:680}.field input,.field textarea,.field select{width:100%;min-width:0;border:1px solid #bdcdd3;border-radius:8px;padding:8px 10px;color:var(--ink);background:#fff}.field textarea{resize:vertical;min-height:85px}.field input:focus,.field textarea:focus,.field select:focus{outline:2px solid #55a88f;outline-offset:1px}.field small{color:var(--muted);font-size:.8rem}.field img,.record img{max-width:180px;max-height:100px;object-fit:contain;margin-top:5px}.form-actions{margin-top:16px}.form-error{font-size:.88rem;color:var(--red);margin:12px 0 0}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;font-size:.88rem}th,td{border-bottom:1px solid var(--line);padding:9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}th{background:#edf4f3}.timeline{min-width:140px}.timeline .bar{position:relative}.timeline .bar span{position:absolute}.notice{background:#e9f6ef;border:1px solid #cce5d7;color:#284f42;border-radius:9px;padding:10px 13px;margin-bottom:13px;font-size:.88rem}.toast{position:fixed;bottom:20px;right:20px;z-index:5;background:#142d36;color:#fff;padding:10px 15px;border-radius:8px;max-width:calc(100vw - 40px)}dialog{width:min(700px,calc(100vw - 24px));max-height:90vh;border:1px solid var(--line);border-radius:15px;padding:20px;color:var(--ink);box-shadow:0 12px 55px #142a3a44}dialog::backdrop{background:#111d2c88}dialog h2{margin:0 0 12px}.preview{background:#e6edef;padding:clamp(8px,3vw,28px);border-radius:13px}.report-paper{background:white;color:#172534;padding:clamp(14px,4vw,38px);max-width:900px;margin:auto;overflow-wrap:anywhere}.report-paper h1{font-size:2rem;line-height:1.15}.report-paper h2{font-size:1.23rem;border-bottom:2px solid #98cbbb;padding-bottom:5px;margin-top:23px}.report-paper h3{font-size:1rem;margin-bottom:4px}.report-paper h4{margin:0 0 4px}.report-paper p{white-space:pre-wrap;margin:5px 0}.report-paper article{padding:8px 0;border-bottom:1px solid #e0e9e8}.report-paper figure{margin:9px 0}.report-paper img{width:auto;max-width:100%;max-height:420px;object-fit:contain}.report-paper .cover{padding:20px 0}.print-only{display:none}a{color:var(--green)}
+@media(max-width:940px){.shell{grid-template-columns:195px minmax(0,1fr)}.sidebar{padding-inline:10px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.grid{grid-template-columns:1fr}}
+@media(max-width:680px){.shell{display:block}.sidebar{position:static;height:auto;padding:10px}.brand{padding:3px 5px 9px}.brand-mark{width:34px;height:34px}.nav{display:flex;overflow:auto;padding:0 0 4px}.nav button{white-space:nowrap;padding:8px}.nav button span,.side-footer{display:none}.top{flex-wrap:wrap}.top-actions{width:100%}.content{padding-top:17px}.hero{grid-template-columns:1fr}.ring{height:95px;width:95px}.ring strong{font-size:1.4rem}.forms{grid-template-columns:1fr}.record{grid-template-columns:1fr}.split{flex-wrap:wrap}}
+@media print{@page{size:A4;margin:15mm}body{background:white}.shell,dialog,.toast{display:none!important}.print-only{display:block}.report-paper{font-size:10pt;padding:0;max-width:none}.report-paper .cover{min-height:220mm;break-after:page}.report-paper h2,.report-paper h3,.report-paper h4{break-after:avoid}.report-paper figure,.report-paper tr{break-inside:avoid}.report-paper img{max-height:125mm}.report-paper thead{display:table-header-group}.report-paper .table-wrap{overflow:visible}}
+.catalog-field{padding:12px;background:#edf7f3;border:1px solid #d0e9df;border-radius:10px}
+.map-card{padding:16px}.map-toolbar{margin-bottom:15px}.map-option{display:inline-flex;align-items:center;gap:6px;font-size:.86rem;color:var(--muted)}.map-option input{accent-color:var(--green);width:16px;height:16px}
+.map-workspace{display:grid;grid-template-columns:174px minmax(0,1fr);gap:13px}.map-palette{display:flex;flex-direction:column;gap:5px}.map-palette h2{font-size:.94rem;margin:0 0 3px}
+.map-tool{min-height:36px;padding:4px 6px;border-radius:7px;border:1px solid var(--line);background:#fff;font-size:.79rem;font-weight:700;text-align:left;color:var(--ink);display:flex;align-items:center;gap:8px;cursor:grab}.map-tool:hover{background:#edf7f3;border-color:#a6cabe}.map-tool:active{cursor:grabbing}.map-tool span{background:var(--type-color);color:white;min-width:28px;line-height:24px;border-radius:5px;text-align:center;font-size:.63rem;font-weight:800}
+.map-stage{border:1px solid #d3e2e5;background:#f7fafb;border-radius:11px;overflow:hidden;align-self:start}.map-status,.map-summary{padding:7px 11px;font-size:.82rem;color:var(--muted);margin:0}.map-status{border-bottom:1px solid #e1eaeb}.map-summary{border-top:1px solid #e1eaeb}.map-scroll{overflow:auto}.map-scroll .topology-svg{min-width:690px}.map-node text,.map-node rect{user-select:none}.map-link-form{display:flex;align-items:end;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid var(--line)}.map-link-form .field{flex:1 1 230px}.map-link-list{margin-top:12px}.report-paper .map-report{margin:8px 0 16px}
+@media(max-width:1120px){.map-workspace{grid-template-columns:1fr}.map-palette{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}.map-palette h2{grid-column:1/-1}}
+@media(max-width:680px){.map-palette{grid-template-columns:repeat(2,minmax(0,1fr))}.map-card{padding:12px}}
+</style>
+<style id="terminal-theme">
+/* Terminal theme */
+:root {
+ color-scheme:dark;
+ --nav:#080f0d;--nav2:#101c17;--ink:#e5f4eb;--muted:#a3bfae;
+ --line:#2b4336;--bg:#090f0e;--paper:#111a17;--accent:#a0ffb5;
+ --green:#a0ffb5;--red:#ffabb3;--shadow:0 12px 36px #0003;
+ --terminal:ui-monospace,"Cascadia Code","SFMono-Regular",Consolas,monospace;
+}
+body{background:radial-gradient(ellipse at 96% 0,#16482d46,transparent 36rem),var(--bg)}
+.sidebar{border-right:1px solid #2a4736;background:linear-gradient(175deg,#101e16,#080f0d 66%)}
+.brand strong,.crumb,.side-footer,.nav button,.eyebrow,.pill{font-family:var(--terminal)}
+.brand strong{color:#e4faeb;font-size:.91rem}
+.brand small,.side-footer{color:#99b5a5}
+.brand-mark{color:#b1ffbe;background:#142d1f;border:1px solid #548365;border-radius:8px;box-shadow:inset 0 0 16px #8dffaf16;font:750 1rem var(--terminal)}
+.nav button{color:#b3c9bc;border:1px solid transparent;font-size:.83rem}
+.nav button span{color:#8fbea1}
+.nav button:hover{background:#182d21;color:#e0fae9}
+.nav button[aria-current]{color:#adffc2;background:#152b20;border-color:#3e684f;box-shadow:inset 3px 0 #a0ffb5}
+.top{background:#0d1713;border-color:#2a4133}
+.crumb{color:#aac3b5;font-size:.82rem}
+.btn{background:#142019;border-color:#3b5848;color:#ddf2e5;border-radius:7px}
+.btn:hover{background:#1e3126;border-color:#6a927a}
+.btn.primary,.hero .btn{background:var(--accent);border-color:var(--accent);color:#0e2115;box-shadow:0 0 18px #89ffb228}
+.btn.primary:hover,.hero .btn:hover{background:#c0ffcf;border-color:#c0ffcf}
+.btn.danger{color:var(--red)}
+.hero{
+ border:1px solid #476e54;border-radius:13px;
+ background:
+  linear-gradient(105deg,#10231a 4%,#11261be0 43%,#122a1b70),
+  repeating-linear-gradient(0deg,#92ffb233 0 1px,transparent 1px 23px),
+  repeating-linear-gradient(90deg,#92ffb233 0 1px,transparent 1px 23px),#13271b;
+}
+.hero::before,.hero::after{content:"";position:absolute;width:21px;height:21px;pointer-events:none}
+.hero::before{top:9px;left:9px;border-top:1px solid #8defa8;border-left:1px solid #8defa8}
+.hero::after{right:9px;bottom:9px;border-right:1px solid #8defa8;border-bottom:1px solid #8defa8}
+.hero h1,.heading h1{color:#edfff0}
+.hero p{color:#b9d3c1}
+.eyebrow{color:#a8ffbf;letter-spacing:.09em}
+.ring{background:conic-gradient(var(--accent) var(--pct),#375643 0);box-shadow:0 0 32px #8dffa92b}
+.ring>div{background:#122319}
+.ring strong,.stat strong{font-family:var(--terminal);color:#a9ffbf;text-shadow:0 0 22px #8dffae30}
+.ring small{color:#b9dac4}
+.stat,.card{border-radius:11px}
+.card h2{color:#e0f7e8}
+.stat:hover{border-color:#79a58b}
+.bar{background:#273d32}
+.bar span{background:linear-gradient(90deg,#4aa878,#a0ffb5)}
+.record,.check-row{border-color:#293d32}
+.pill{background:#24372d;color:#c3d9cb}
+.pill.good{background:#1d3b2a;color:#a8fbbf}
+.pill.warn{background:#3a301e;color:#ffdb91}
+.pill.bad{background:#41282b;color:#ffbcc3}
+.field input,.field textarea,.field select{color:var(--ink);background:#0b1510;border-color:#486956;border-radius:6px}
+.field input::placeholder,.field textarea::placeholder{color:#95b3a1}
+.field input:focus,.field textarea:focus,.field select:focus,button:focus-visible,a:focus-visible{outline-color:#a0ffb5}
+.catalog-field,.notice{background:#15291e;border-color:#426b52;color:#c9efd4}
+.catalog-field a,.notice a{color:#a7f9b9}
+dialog{background:var(--paper);border-color:#456852;box-shadow:0 20px 80px #0009}
+dialog::backdrop{background:#050b08cc}
+.toast{border:1px solid #537e64;background:#182e21;color:#d8f8e1}
+th{background:#1e3027;color:#e3f4e8}
+.preview{background:#0a1410;border:1px solid var(--line)}
+.report-paper{color-scheme:light}
+.report-paper th{background:#edf4f3;color:#172534}
+.report-paper td,.report-paper th{border-color:#dce5e9}
+.report-paper .muted{color:#526374}
+.report-paper a{color:#09624b}
+.report-paper .bar{background:#e9f0f2}
+.report-paper .bar span{background:#24876b}
+.map-tool{background:#15231b;color:#daf2e1;border-color:#365142}
+.map-tool:hover{background:#1e3527;border-color:#689479}
+.map-stage{background:#0a1510;border-color:#42644f}
+.map-status,.map-summary{border-color:#2e4739;color:#abcfb9;font-family:var(--terminal);font-size:.76rem}
+.map-scroll .topology-svg{background:#0a1510}
+#topology-canvas .map-surface{fill:#0e1c15}
+#topology-canvas .map-grid-dot{fill:#3b5747}
+#topology-canvas .map-vpc-area{fill:#14291f;stroke:#629c78}
+#topology-canvas .map-public-area{fill:#193929;stroke:#629c78}
+#topology-canvas .map-private-area{fill:#242138;stroke:#9d89b8}
+#topology-canvas .map-vpc,#topology-canvas .map-zone{fill:#c2f6cc;font-family:var(--terminal)}
+#topology-canvas .map-node-frame{fill:#13251b;stroke:#71917e}
+#topology-canvas .map-node:hover .map-node-frame,#topology-canvas .map-node:focus .map-node-frame,#topology-canvas .map-node.selected .map-node-frame{stroke:#a2ffb8}
+#topology-canvas .map-name{fill:#e5f9eb}
+#topology-canvas .map-detail{fill:#b4cfc0}
+#topology-canvas .map-wire{stroke:#78b991}
+#topology-canvas .map-flow{stroke:#a3ffb4;filter:drop-shadow(0 0 3px #3ee477)}
+#topology-canvas .map-arrow{fill:#78b991}
+#topology-canvas .map-label{fill:#bcf2c6;stroke:#12251b}
+@media(max-width:680px){.sidebar{border-right:0;border-bottom:1px solid #2a4736}}
+@media print{body{background:white}}
+
+.catalog-filters{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}
+.catalog-field .catalog-checkbox{display:flex;align-items:center;gap:7px;font-weight:500}
+.catalog-field .catalog-checkbox input{width:16px;height:16px;accent-color:var(--accent)}
+.catalog-field option{background:#101d15;color:#e5f4eb}
+.catalog-field option:disabled{color:#8ba99a}
+@media(max-width:680px){.catalog-filters{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="sidebar"><div class="brand"><div class="brand-mark" aria-hidden="true">&gt;_</div><div><strong>Gestión Cloud</strong><small>Proyecto integrador</small></div></div><nav id="nav" class="nav" aria-label="Módulos"></nav><div class="side-footer" id="storage-label">Guardado local en el navegador</div></aside>
+<div>
+<header class="top"><div class="crumb" id="crumb">Proyecto / Resumen</div><div class="top-actions"><button class="btn" id="import-button">Importar JSON</button><button class="btn" id="export-button">Exportar JSON</button><button class="btn primary" data-go="report">Informe PDF</button><input type="file" accept=".json,application/json" id="import-file" hidden></div></header>
+<main class="content" id="main" tabindex="-1"><p>Cargando proyecto…</p></main>
+</div>
+</div>
+<dialog id="editor" aria-labelledby="editor-title"></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="print-view" class="print-only"></div>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const safe = (value) => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+const today = () => new Date().toLocaleDateString('es-CL', {timeZone:'America/Santiago', dateStyle:'long'});
+const asDate = (value) => value ? value.split('-').reverse().join('/') : '—';
+const id = () => globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + Math.random().toString(36).slice(2);
+const validImage = (value) => typeof value === 'string' && /^data:image\/(png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+const field = (key, label, type='text', options={}) => ({key,label,type,...options});
+const long = (key,label,options) => field(key,label,'textarea',options);
+const pick = (key,label,choices,options) => field(key,label,'select',{choices,...options});
+const ref = (key,label,collection,options) => field(key,label,'ref',{collection,...options});
+const required = {required:true};
+const states = ['Pendiente','En curso','Completada'];
+const roles = ['Administración','Desarrollo','Auditoría'];
+const areas = ['Identidad','Acceso','Monitoreo','Continuidad','Respaldo'];
+const dimensions = ['Confidencialidad','Integridad','Disponibilidad'];
+const categories = ['Topología','Security Groups','Endurecimiento','Disponibilidad','Respaldo','Restauración','Snapshots','Aplicación'];
+const moduleInfo = {
+ dashboard:['Resumen','◫'],project:['Datos del proyecto','◉'],plan:['Planificación','▤'],case:['Problemática y requisitos','☷'],
+ cloud:['Alternativas cloud','☁'],nist:['Controles NIST','◇'],build:['Implementación','▧'],topology:['Mapa de infraestructura','⌘'],
+ validation:['Validación','✓'],closing:['Evaluación final','◎'],report:['Informe técnico','▣']
+};
+const metaFields = [
+ field('name','Nombre del proyecto','text',required),field('student','Nombre del estudiante','text',required),
+ field('nn','Número de lista (2 dígitos)','text',required),field('site','URL del sistema','url'),
+ field('repo','URL del repositorio','url'),field('aws','URL de la aplicación en AWS','url')
+];
+const caseFields = [
+ long('context','Contexto de la problemática'),long('actors','Actores e impacto'),long('processes','Procesos afectados'),
+ long('needs','Necesidades críticas'),long('dependencies','Dependencias del proyecto'),long('limitations','Limitaciones y efecto en la arquitectura')
+];
+const cloudFields = [
+ ref('provider','Proveedor seleccionado','providers'),long('justification','Justificación frente a los RF/RNF y Gobierno TI')
+];
+const buildFields = [
+ long('topology','Topología y componentes (VPC, subredes, rutas y EC2)'),long('groups','Security Groups y firewall de host'),
+ long('hardening','Endurecimiento aplicado en las instancias'),long('availability','Zona de disponibilidad y justificación'),
+ long('backup','Respaldos, restauración y snapshots')
+];
+const schemas = {
+ milestones:{title:'Hitos',item:'hito',fields:[field('title','Nombre','text',required),field('date','Fecha objetivo','date',required),long('goal','Objetivo o entregable')]},
+ tasks:{title:'Tareas',item:'tarea',fields:[field('title','Nombre','text',required),ref('milestone','Hito','milestones',required),field('owner','Responsable','text',required),pick('role','Rol',roles,required),field('start','Fecha de inicio','date',required),field('end','Fecha de término','date',required),ref('dependency','Tarea anterior','tasks'),pick('state','Estado',states,required),long('notes','Observaciones')]},
+ features:{title:'Características clave',item:'característica',fields:[field('title','Nombre','text',required),long('description','Descripción e impacto en el diseño',required)]},
+ requirements:{title:'Requerimientos',item:'requerimiento',fields:[field('code','Identificador RF-XX o RNF-XX','text',required),field('title','Nombre','text',required),pick('scope','Área',['Funcionalidad','Seguridad','Disponibilidad','Rendimiento','Otra'],required),long('description','Descripción y criterio de aceptación',required)]},
+ providers:{title:'Proveedores cloud',item:'proveedor',fields:[field('title','Proveedor','text',required),field('service','Servicios equivalentes','text',required),field('cost','Costo mensual (monto y moneda)','text',required),field('source','URL de la calculadora oficial','url',required),long('security','Seguridad',required),long('availability','Disponibilidad',required),long('benefits','Beneficios',required),long('limits','Limitaciones',required),long('risks','Riesgos',required)]},
+ controls:{title:'Controles NIST SP 800-53 Rev. 5',item:'control',fields:[field('code','Código NIST','text',required),field('title','Nombre','text',required),pick('layer','Capa',['Identidad','Red','Aplicación','Proveedor'],required),field('component','Componente y punto de aplicación','text',required),ref('requirement','Requerimiento','requirements',required),pick('state','Estado',['Planificado','Implementado','Validado'],required),long('risk','Riesgo mitigado',required),long('reason','Justificación e impacto',required)]},
+ log:{title:'Bitácora de implementación',item:'configuración',fields:[field('title','Configuración','text',required),field('date','Fecha','date',required),field('owner','Responsable','text',required),pick('category','Categoría',categories,required),field('component','Componente o instancia','text',required),ref('task','Tarea','tasks'),ref('control','Control NIST','controls'),ref('evidence','Evidencia','evidence'),long('command','Comando o ruta del archivo aplicado',required),long('reason','Justificación',required)]},
+ evidence:{title:'Evidencias',item:'evidencia',fields:[field('title','Título','text',required),ref('task','Tarea','tasks'),ref('control','Control NIST','controls'),long('description','Descripción',required),field('image','Captura','image',required)]},
+ tests:{title:'Pruebas técnicas',item:'prueba',fields:[field('code','ID (ejemplo P9)','text',required),field('title','Nombre de la prueba','text',required),long('objective','Objetivo',required),long('expected','Resultado esperado',required),long('command','Comando o pasos ejecutados'),long('actual','Resultado obtenido'),pick('state','Estado',['Pendiente','Aprobada','Fallida'],required),ref('control','Control NIST','controls'),ref('evidence','Evidencia','evidence')]},
+ findings:{title:'Hallazgos',item:'hallazgo',fields:[field('title','Nombre','text',required),pick('class','Clasificación',['Falla','Desviación','Comportamiento esperado','Riesgo'],required),ref('test','Prueba','tests'),ref('requirement','Requerimiento','requirements',required),ref('control','Control NIST','controls',required),long('description','Descripción e impacto',required),long('correction','Corrección o mejora',required)]},
+ cia:{title:'Confidencialidad, integridad y disponibilidad',item:'evaluación CIA',fields:[pick('title','Dimensión',dimensions,required),ref('control','Control NIST','controls',required),long('description','Protección, verificación e impacto operativo',required)]},
+ risks:{title:'Riesgos residuales',item:'riesgo',fields:[field('title','Riesgo','text',required),pick('level','Nivel',['Bajo','Medio','Alto'],required),long('impact','Impacto operativo y en continuidad',required),long('response','Respuesta o seguimiento')]},
+ governance:{title:'Gobierno TI',item:'evaluación de Gobierno TI',fields:[pick('title','Ámbito',areas,required),ref('control','Control NIST','controls'),long('description','Coherencia con el proyecto y efecto operativo',required)]},
+ improvements:{title:'Acciones de mejora',item:'mejora',fields:[field('title','Acción','text',required),ref('control','Control NIST','controls',required),ref('finding','Hallazgo','findings'),long('reason','Fundamento e impacto esperado',required)]}
+};
+const baseTests = [
+ ['P1','Acceso a la aplicación desde Internet','Comprobar el acceso y las operaciones del caso.','La aplicación carga por HTTP/HTTPS, inserta y lista los datos.'],
+ ['P2','Acceso exterior a la base de datos','Verificar el aislamiento de la instancia privada.','La base de datos carece de IP pública y no es accesible desde el exterior.'],
+ ['P3','Conexión web a la base de datos','Verificar el acceso con el usuario exclusivo de la aplicación.','La conexión con el usuario de aplicación funciona desde web-NN.'],
+ ['P4','Salida a Internet de la base de datos','Verificar el aislamiento de salida de bd-NN.','La prueba de salida a Internet falla.']
+];
+const forms = {meta:metaFields,case:caseFields,cloud:cloudFields,build:buildFields};
+const lists = Object.keys(schemas);
+function initial(){
+ const blank={version:1,meta:{},case:{},cloud:{},build:{}};
+ lists.forEach(key=>blank[key]=[]);
+ blank.tests=baseTests.map(([code,title,objective,expected])=>({id:code,code,title,objective,expected,state:'Pendiente'}));
+ return blank;
+}
+let project=initial(), current='dashboard', db, ready=false, toastTimeout;
+function notify(message){
+ $('toast').textContent=message;
+ $('toast').hidden=false;
+ clearTimeout(toastTimeout);
+ toastTimeout=setTimeout(()=>$('toast').hidden=true,5200);
+}
+function openDatabase(){
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open('ti3062-gestion-cloud',1);
+  request.onupgradeneeded=()=>request.result.createObjectStore('local');
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+function storedProject(){
+ return new Promise((resolve,reject)=>{
+  const request=db.transaction('local').objectStore('local').get('project');
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
+ });
+}
+async function commit(next){
+ if(db){
+  await new Promise((resolve,reject)=>{
+   const transaction=db.transaction('local','readwrite');
+   transaction.oncomplete=resolve;
+   transaction.onabort=()=>reject(transaction.error);
+   transaction.objectStore('local').put(next,'project');
+  });
+ }
+ project=next;
+}
+function byId(key,value){
+ return project[key].find(row=>row.id===value);
+}
+function label(row){
+ return row ? [row.code,row.title].filter(Boolean).join(' · ') : '';
+}
+function refLabel(key,value){
+ return label(byId(key,value));
+}
+function getName(){
+ return project.meta.name || 'Proyecto Integrador';
+}
+function progress(){
+ return project.tasks.length ? Math.round(100*project.tasks.filter(row=>row.state==='Completada').length/project.tasks.length) : 0;
+}
+function statusClass(state){
+ if(['Completada','Aprobada','Implementado','Validado','Bajo'].includes(state)) return 'good';
+ if(['En curso','Medio'].includes(state)) return 'warn';
+ if(['Fallida','Alto'].includes(state)) return 'bad';
+ return '';
+}
+function pill(state){
+ return '<span class="pill '+statusClass(state)+'">'+safe(state)+'</span>';
+}
+function header(title,description){
+ return '<div class="heading"><h1>'+safe(title)+'</h1><p>'+safe(description)+'</p></div>';
+}
+function check(labelText,count,target){
+ return '<div class="check-row"><span>'+safe(labelText)+'</span><span class="pill '+(count>=target?'good':'')+'">'+count+' / '+target+'</span></div>';
+}
+function dashboard(){
+ const {tasks,controls,tests,risks,requirements,milestones,features,providers,improvements,cia,governance}=project;
+ const done=tasks.filter(row=>row.state==='Completada').length;
+ const implemented=controls.filter(row=>['Implementado','Validado'].includes(row.state)).length;
+ const passed=tests.filter(row=>row.state==='Aprobada').length;
+ const failed=tests.filter(row=>row.state==='Fallida').length;
+ const verified=baseTests.filter(([code])=>tests.some(row=>row.code===code&&row.state!=='Pendiente'&&row.actual&&row.evidence&&row.control)).length;
+ const value=progress();
+ const stats=[
+  ['Tareas completadas',done+' / '+tasks.length,tasks.length-done+' abiertas','plan'],
+  ['Controles implementados',implemented,controls.length+' registrados','nist'],
+  ['Pruebas aprobadas',passed,failed+' fallidas · '+(tests.length-passed-failed)+' pendientes','validation'],
+  ['Riesgos residuales',risks.length,risks.filter(row=>row.level==='Alto').length+' de nivel alto','closing']
+ ].map(([text,value,detail,dest])=>'<button class="stat" data-go="'+dest+'"><span>'+text+'</span><strong>'+value+'</strong><small>'+detail+'</small></button>').join('');
+ return '<section class="hero"><div><div class="eyebrow">TI3062 · Evaluación 4'+(project.meta.nn?' · Lista '+safe(project.meta.nn):'')+'</div><h1>'+safe(getName())+'</h1><p>Planifica el proyecto, documenta la implementación y genera tu informe técnico.</p><button class="btn" data-go="'+(project.meta.name?'plan':'project')+'">'+(project.meta.name?'Abrir planificación':'Completar datos del proyecto')+'</button></div><div class="ring" style="--pct:'+value+'%"><div><strong>'+value+'%</strong><small>Avance</small></div></div></section>'+
+ '<div class="stats">'+stats+'</div><div class="grid"><section class="card"><h2>Estado de las tareas</h2>'+states.map(state=>{
+  const count=tasks.filter(row=>row.state===state).length;
+  return '<div class="status-line"><span>'+state+'</span><div class="bar" aria-hidden="true"><span style="width:'+(tasks.length?100*count/tasks.length:0)+'%"></span></div><strong>'+count+'</strong></div>';
+ }).join('')+'<button class="btn small" data-go="plan">Ver cronograma</button></section>'+
+ '<section class="card"><h2>Cobertura de la pauta</h2>'+check('Hitos',milestones.length,3)+check('Tareas',tasks.length,10)+check('Características clave',features.length,3)+check('Requerimientos funcionales',requirements.filter(row=>row.code.startsWith('RF-')).length,4)+check('Requerimientos no funcionales',requirements.filter(row=>row.code.startsWith('RNF-')).length,4)+check('Proveedores cloud',providers.length,2)+check('Controles NIST registrados',controls.length,3)+check('Pruebas obligatorias documentadas',verified,4)+check('Dimensiones CIA evaluadas',cia.length,3)+check('Ámbitos de Gobierno TI evaluados',governance.length,5)+check('Riesgos residuales',risks.length,3)+check('Acciones de mejora',improvements.length,3)+'</section></div>';
+}
+function fieldHtml(spec,row,key){
+ const {key:name,label:text,type,required:must}=spec;
+ const value=row[name]||'';
+ const attrs=' id="field-'+name+'" name="'+name+'"'+(must&&type!=='image'?' required':'');
+ let input;
+ if(type==='textarea') input='<textarea'+attrs+' rows="3">'+safe(value)+'</textarea>';
+ else if(type==='select'||type==='ref'){
+  const rows=type==='select'?spec.choices.map(choice=>[choice,choice]):project[spec.collection].filter(item=>spec.collection!==key||item.id!==row.id).map(item=>[item.id,label(item)]);
+  input='<select'+attrs+'><option value="">'+(must?'Seleccionar':type==='ref'?'Sin vínculo':'Seleccionar')+'</option>'+rows.map(([option,caption])=>'<option value="'+safe(option)+'"'+(value===option?' selected':'')+'>'+safe(caption)+'</option>').join('')+'</select>';
+ }else if(type==='image'){
+  input='<input'+attrs+' type="file" accept="image/png,image/jpeg,image/webp,image/gif" '+(value?'':'required')+'><small>PNG, JPG, WebP o GIF. Revisa que la captura esté libre de credenciales y secretos.</small>'+(validImage(value)?'<img alt="Captura actual" src="'+value+'">':'');
+ }else{
+  const extra=name==='nn'?' maxlength="2" inputmode="numeric" pattern="[0-9]{2}" placeholder="01"':'';
+  input='<input'+attrs+extra+' type="'+type+'" value="'+safe(value)+'">';
+ }
+ return '<div class="field '+(type==='textarea'||type==='image'?'full':'')+'"><label for="field-'+name+'">'+safe(text)+(must?' *':'')+'</label>'+input+'</div>';
+}
+function detailsForm(key,title){
+ return '<section class="card"><h2>'+safe(title)+'</h2><form data-meta="'+key+'"><div class="forms">'+forms[key].map(spec=>fieldHtml(spec,project[key],key)).join('')+'</div><div class="form-actions"><button class="btn primary">Guardar cambios</button></div></form></section>';
+}
+function rowSummary(key,row){
+ const hints={
+  milestones:()=>[asDate(row.date),row.goal],tasks:()=>[row.role,row.owner,asDate(row.start)+' – '+asDate(row.end),refLabel('milestones',row.milestone)],
+  features:()=>[row.description],requirements:()=>[row.scope,row.description],providers:()=>[row.service,row.cost],
+  controls:()=>[row.layer,row.component,refLabel('requirements',row.requirement)],log:()=>[asDate(row.date),row.category,row.component,row.owner],
+  evidence:()=>[row.description,refLabel('tasks',row.task),refLabel('controls',row.control)],tests:()=>[row.expected],
+  findings:()=>[row.class,row.description],cia:()=>[refLabel('controls',row.control),row.description],risks:()=>[row.impact],
+  governance:()=>[row.description],improvements:()=>[refLabel('controls',row.control),row.reason]
+ };
+ return hints[key]().filter(Boolean).join(' · ');
+}
+function collection(key){
+ const schema=schemas[key];
+ const rows=project[key];
+ return '<section class="card"><div class="split"><h2>'+safe(schema.title)+' <span class="pill">'+rows.length+'</span></h2><button class="btn primary small" data-add="'+key+'">Añadir '+safe(schema.item)+'</button></div>'+
+ (rows.length?'<div class="records">'+rows.map(row=>{
+  const fixed=key==='tests'&&baseTests.some(([code])=>code===row.code);
+  return '<div class="record"><div><strong>'+safe(label(row))+' '+(row.state||row.level?pill(row.state||row.level):'')+
+     '</strong><small>'+safe(rowSummary(key,row))+'</small>'+(key==='evidence'&&validImage(row.image)?'<img src="'+row.image+'" alt="'+safe(row.title)+'" loading="lazy">':'')+
+     '</div><div class="actions"><button class="btn small" data-edit="'+key+'" data-id="'+safe(row.id)+'">Editar</button>'+
+     (fixed?'':'<button class="btn small danger" data-delete="'+key+'" data-id="'+safe(row.id)+'">Eliminar</button>')+'</div></div>';
+ }).join('')+'</div>':'<p class="empty">Todavía no hay registros.</p>')+'</section>';
+}
+function table(headers,rows,htmlColumns=[]){
+ if(!rows.length) return '<p class="muted">Sin registros.</p>';
+ return '<div class="table-wrap"><table><thead><tr>'+headers.map(text=>'<th scope="col">'+safe(text)+'</th>').join('')+'</tr></thead><tbody>'+
+ rows.map(row=>'<tr>'+row.map((text,index)=>'<td>'+(htmlColumns.includes(index)?text:safe(text||'—'))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function schedule(){
+ const tasks=[...project.tasks].sort((a,b)=>a.start.localeCompare(b.start));
+ if(!tasks.length) return '<p class="muted">Añade tareas con fechas para ver el cronograma.</p>';
+ const day=(value)=>Date.parse(value+'T00:00:00Z')/86400000;
+ const start=Math.min(...tasks.map(row=>day(row.start)));
+ const end=Math.max(...tasks.map(row=>day(row.end)));
+ const rows=tasks.map(row=>{
+  const left=100*(day(row.start)-start)/(end-start+1);
+  const width=100*(day(row.end)-day(row.start)+1)/(end-start+1);
+  return [row.title,row.role,row.owner,asDate(row.start),asDate(row.end),refLabel('tasks',row.dependency),row.state,
+   '<div class="timeline"><div class="bar" aria-hidden="true"><span style="left:'+left+'%;width:'+width+'%"></span></div></div>'];
+ });
+ return table(['Tarea','Rol','Responsable','Inicio','Término','Depende de','Estado','Período'],rows,[7]);
+}
+function comparison(){
+ if(!project.providers.length) return '<p class="muted">Sin registros.</p>';
+ const criteria=[['service','Servicios equivalentes'],['security','Seguridad'],['availability','Disponibilidad'],
+  ['cost','Costo mensual'],['source','Fuente del costo'],['benefits','Beneficios'],['limits','Limitaciones'],['risks','Riesgos']];
+ const rows=criteria.map(([key,title])=>[title,...project.providers.map(row=>safe(row[key]||'—'))]);
+ rows[4]=['Fuente del costo',...project.providers.map(row=>{
+  const source=webUrl(row.source);
+  return source?'<a href="'+safe(source)+'" target="_blank" rel="noopener noreferrer">Calculadora oficial</a>':'—';
+ })];
+ return table(['Criterio',...project.providers.map(row=>row.title)],rows,project.providers.map((_,index)=>index+1));
+}
+function webUrl(value){
+ try{const url=new URL(value);return ['https:','http:'].includes(url.protocol)?url.href:'';}catch{return '';}
+}
+function reportFields(fields,row,skip=[]){
+ const filled=fields.filter(spec=>!skip.includes(spec.key)&&row[spec.key]&&spec.type!=='image');
+ if(!filled.length) return '<p class="muted">Pendiente de completar.</p>';
+ return filled.map(spec=>{
+  let value=row[spec.key];
+  if(spec.type==='ref') value=refLabel(spec.collection,value);
+  if(spec.type==='date') value=asDate(value);
+  return '<p><strong>'+safe(spec.label)+'</strong> · '+safe(value||'—')+'</p>';
+ }).join('');
+}
+function reportList(key,skip=[]){
+ const schema=schemas[key];
+ const rows=project[key];
+ if(!rows.length) return '<p class="muted">Sin registros.</p>';
+ return rows.map(row=>'<article><h4>'+safe(label(row))+'</h4>'+reportFields(schema.fields,row,['title','code',...skip])+
+  (key==='evidence'&&validImage(row.image)?'<figure><img src="'+row.image+'" alt="'+safe(row.title)+'"></figure>':'')+'</article>').join('');
+}
+function reportSection(number,title,body){
+ return '<section><h2>'+number+'. '+title+'</h2>'+body+'</section>';
+}
+function sub(title,body){return '<h3>'+title+'</h3>'+body;}
+function reportHTML(prefix='report'){
+ const meta=project.meta;
+ const labels=[['Estudiante',meta.student],['Número de lista',meta.nn],['Fecha de generación',today()],['URL del sistema',meta.site],['URL del repositorio',meta.repo]];
+ return '<div class="report-paper"><section class="cover"><p>TI3062 · Evaluación 4</p><h1>'+safe(getName())+'</h1><p>Informe técnico del proyecto integrador</p>'+
+  labels.map(([title,value])=>'<p><strong>'+title+'</strong> · '+safe(value||'Pendiente')+'</p>').join('')+'</section>'+
+  reportSection(1,'Planificación y gestión','<p><strong>Avance</strong> · '+progress()+'%</p>'+sub('Hitos',reportList('milestones'))+sub('Cronograma y tareas por rol',schedule())+
+   sub('Detalle de tareas',reportList('tasks')))+
+  reportSection(2,'Problemática y requerimientos',reportFields(caseFields,project.case)+sub('Características clave',reportList('features'))+sub('Requerimientos funcionales y no funcionales',reportList('requirements')))+
+  reportSection(3,'Alternativas cloud',sub('Comparación de proveedores',comparison())+sub('Selección justificada',reportFields(cloudFields,project.cloud)))+
+  reportSection(4,'Controles NIST',sub('Componentes, controles y capas',reportList('controls')))+
+  reportSection(5,'Implementación',(meta.aws?'<p><strong>URL de la aplicación en AWS</strong> · '+safe(meta.aws)+'</p>':'')+
+   reportFields(buildFields,project.build)+mapReport(prefix+'-map')+sub('Bitácora',reportList('log'))+sub('Evidencias adjuntas',reportList('evidence')))+
+  reportSection(6,'Validación',sub('Pruebas y verificación de controles',reportList('tests'))+sub('Hallazgos y contraste con NIST',reportList('findings')))+
+  reportSection(7,'Evaluación final',sub('Análisis CIA',reportList('cia'))+sub('Riesgos residuales',reportList('risks'))+sub('Gobierno TI',reportList('governance'))+sub('Acciones de mejora',reportList('improvements')))+'</div>';
+}
+function render(focus=false){
+ const main=$('main');
+ const views={
+  dashboard,
+  project:()=>header('Datos del proyecto','Completa la portada y las referencias de tu entrega.')+detailsForm('meta','Identificación'),
+  plan:()=>header('Planificación','Organiza los hitos, las fechas y el trabajo por rol.')+collection('milestones')+collection('tasks')+'<section class="card"><h2>Cronograma</h2>'+schedule()+'</section>',
+  case:()=>header('Problemática y requerimientos','Describe qué resolverá la aplicación del caso y cómo verificarás sus requisitos.')+detailsForm('case','Contexto y alcance')+collection('features')+collection('requirements'),
+  cloud:()=>header('Alternativas cloud','Compara AWS con otro proveedor y documenta la decisión.')+collection('providers')+'<section class="card"><h2>Comparación</h2>'+comparison()+'</section>'+detailsForm('cloud','Selección'),
+  nist:()=>header('Controles NIST','Relaciona cada control con el riesgo, el requerimiento y el punto de aplicación.')+collection('controls'),
+  build:()=>header('Implementación','Documenta la infraestructura de AWS y adjunta sus evidencias.')+'<div class="notice split"><span>Agrega el diagrama al informe desde el mapa de infraestructura.</span><button class="btn small" data-go="topology">Abrir mapa</button></div>'+detailsForm('build','Infraestructura y disponibilidad')+collection('evidence')+collection('log'),
+  topology:mapView,
+  validation:()=>header('Validación','Registra la ejecución, las evidencias y los hallazgos de cada prueba.')+collection('tests')+collection('findings'),
+  closing:()=>header('Evaluación final','Documenta los efectos de los controles y las mejoras del proyecto.')+collection('cia')+collection('risks')+collection('governance')+collection('improvements'),
+  report:()=>header('Informe técnico','Revisa el documento que se genera con los datos guardados.')+
+   '<div class="notice">Selecciona <strong>Guardar como PDF</strong> en el destino de la ventana de impresión.</div><div class="actions" style="margin-bottom:13px"><button class="btn primary" id="print-button">Generar PDF</button></div><div class="preview">'+reportHTML()+'</div>'
+ };
+ $('nav').innerHTML=Object.entries(moduleInfo).map(([key,[title,icon]])=>'<button data-go="'+key+'"'+(current===key?' aria-current="page"':'')+'><span aria-hidden="true">'+icon+'</span>'+title+'</button>').join('');
+ $('crumb').textContent='Proyecto / '+moduleInfo[current][0];
+ main.innerHTML=views[current]();
+ if(focus){main.focus({preventScroll:true});window.scrollTo(0,0);}
+}
+function openEditor(key,existing){
+ const schema=schemas[key];
+ const row=existing||{};
+ const fixed=key==='tests'&&baseTests.some(([code])=>code===row.code);
+ const fields=schema.fields.map(spec=>fieldHtml(spec,row,key)).join('');
+ const dialog=$('editor');
+ dialog.innerHTML='<h2 id="editor-title">'+(existing?'Editar ':'Añadir ')+safe(schema.item)+'</h2><form data-collection="'+key+'" data-id="'+safe(row.id)+'"><div class="forms">'+(key==='controls'?catalogPicker():'')+fields+
+ '</div><p class="form-error" role="alert" hidden></p><div class="form-actions actions"><button class="btn primary">Guardar</button><button type="button" class="btn" id="cancel-edit">Cancelar</button></div></form>';
+ if(key==='controls') renderCatalogOptions(dialog.querySelector('form'));
+ if(fixed) dialog.querySelector('[name="code"]').readOnly=true;
+ dialog.showModal();
+}
+function readImage(file){
+ return new Promise((resolve,reject)=>{
+  const reader=new FileReader();
+  reader.onload=()=>validImage(reader.result)?resolve(reader.result):reject(new Error('El archivo debe ser PNG, JPG, WebP o GIF.'));
+  reader.onerror=()=>reject(new Error('No se pudo leer la captura.'));
+  reader.readAsDataURL(file);
+ });
+}
+async function formValues(form,fields,previous={}){
+ const values={};
+ for(const spec of fields){
+  const input=form.elements.namedItem(spec.key);
+  const value=spec.type==='image'?(input.files[0]?await readImage(input.files[0]):previous[spec.key]||''):input.value.trim();
+  if(spec.required&&!value) throw new Error('Completa «'+spec.label+'».');
+  if(spec.type==='url'&&value&&!webUrl(value)) throw new Error('Usa una URL HTTP o HTTPS en «'+spec.label+'».');
+  if(value) values[spec.key]=value;
+ }
+ return values;
+}
+function checkRow(key,row,data){
+ const duplicates=(property)=>data[key].some(item=>item.id!==row.id&&item[property]===row[property]);
+ if(key==='requirements'&&(!/^(RF|RNF)-[0-9]{2,}$/.test(row.code)||duplicates('code'))) throw new Error('Usa un identificador único RF-XX o RNF-XX.');
+ if(key==='tests'&&(!/^P[1-9][0-9]*$/.test(row.code)||duplicates('code'))) throw new Error('Usa un ID de prueba único, como P9.');
+ if(key==='tests'&&row.state!=='Pendiente'&&(!row.command||!row.actual||!row.control||!row.evidence)) throw new Error('Para registrar un resultado, agrega el comando, el resultado obtenido, el control y la evidencia.');
+ if(key==='controls'&&duplicates('code')) throw new Error('Ese código NIST ya está registrado.');
+ if(['cia','governance'].includes(key)&&duplicates('title')) throw new Error('Ese ámbito ya está registrado.');
+ if(key==='tasks'){
+  if(row.start>row.end) throw new Error('La fecha de término debe ser igual o posterior al inicio.');
+  const seen=new Set([row.id]);
+  let dependency=row.dependency;
+  while(dependency){
+   if(seen.has(dependency)) throw new Error('La dependencia crea un ciclo entre tareas.');
+   seen.add(dependency);
+   dependency=data.tasks.find(item=>item.id===dependency)?.dependency;
+  }
+ }
+ if(key==='evidence'&&!row.task&&!row.control) throw new Error('Vincula la evidencia a una tarea o a un control NIST.');
+}
+function validDate(value){
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+ const day=new Date(value+'T00:00:00Z');
+ return Number.isFinite(day.getTime())&&day.toISOString().slice(0,10)===value;
+}
+function fromJSON(input){
+ if(!input||input.version!==1) throw new Error('Selecciona un archivo JSON exportado desde este sistema.');
+ const output={version:1,topology:checkedMap(input.topology)};
+ function clean(row,fields,enforceRequired){
+  if(!row||typeof row!=='object'||Array.isArray(row)) throw new Error('El archivo contiene un registro inválido.');
+  const result={};
+  for(const spec of fields){
+   const value=row[spec.key];
+   if(value===undefined||value===''){
+    if(enforceRequired&&spec.required) throw new Error('Falta el campo «'+spec.label+'» en el JSON.');
+    continue;
+   }
+   if(typeof value!=='string'||!value.trim()||
+    (spec.type==='select'&&!spec.choices.includes(value))||
+    (spec.type==='url'&&!webUrl(value))||(spec.type==='image'&&!validImage(value))||
+    (spec.type==='date'&&!validDate(value))||(spec.key==='nn'&&!/^\d{2}$/.test(value))) throw new Error('Dato inválido en «'+spec.label+'».');
+   result[spec.key]=value;
+  }
+  return result;
+ }
+ for(const [key,fields] of Object.entries(forms)) output[key]=clean(input[key],fields,false);
+ for(const key of lists){
+  if(!Array.isArray(input[key])) throw new Error('Faltan los registros de «'+schemas[key].title+'».');
+  const ids=new Set();
+  output[key]=input[key].map(row=>{
+   const values=clean(row,schemas[key].fields,true);
+   if(typeof row.id!=='string'||!row.id.trim()||ids.has(row.id)) throw new Error('El archivo contiene identificadores duplicados o inválidos.');
+   ids.add(row.id);
+   return {...values,id:row.id};
+  });
+ }
+ function links(row,fields){
+  for(const spec of fields){
+   if(spec.type==='ref'&&row[spec.key]&&!output[spec.collection].some(item=>item.id===row[spec.key])) throw new Error('El archivo contiene un vínculo inválido en «'+spec.label+'».');
+  }
+ }
+ for(const [key,fields] of Object.entries(forms)) links(output[key],fields);
+ for(const key of lists){
+  for(const row of output[key]){
+   links(row,schemas[key].fields);
+   checkRow(key,row,output);
+  }
+ }
+ if(!baseTests.every(([code])=>output.tests.some(row=>row.code===code))) throw new Error('El JSON debe incluir las pruebas P1 a P4.');
+ return output;
+}
+function referenceTo(key,value){
+ for(const [form,fields] of Object.entries(forms)){
+  if(fields.some(spec=>spec.collection===key&&project[form][spec.key]===value)) return 'el formulario de selección cloud';
+ }
+ for(const list of lists){
+  const record=project[list].find(row=>schemas[list].fields.some(spec=>spec.collection===key&&row[spec.key]===value));
+  if(record) return '«'+label(record)+'»';
+ }
+ return '';
+}
+function downloadBlob(content,type,filename){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const link=document.createElement('a');
+ link.href=url;
+ link.download=filename;
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),3000);
+}
+function exportProject(){
+ downloadBlob(JSON.stringify(project,null,2),'application/json','proyecto-'+(project.meta.nn||'NN')+'.json');
+}
+let saving=false;
+async function perform(action){
+ if(saving) return;
+ saving=true;
+ try{await action();}catch(error){notify(error?.message||'No se pudo guardar el proyecto.');}
+ finally{saving=false;}
+}
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(!form.matches('[data-meta],[data-collection]')) return;
+ event.preventDefault();
+ const button=form.querySelector('[type=submit],button:not([type])');
+ perform(async()=>{
+  const inlineError=form.querySelector('.form-error');
+  if(inlineError) inlineError.hidden=true;
+  button.disabled=true;
+  try{
+   if(form.dataset.meta){
+    const key=form.dataset.meta;
+    const values=await formValues(form,forms[key]);
+    await commit({...project,[key]:values});
+   }else{
+    const key=form.dataset.collection;
+    const existing=byId(key,form.dataset.id);
+    const values=await formValues(form,schemas[key].fields,existing);
+    const row={...values,id:existing?.id||id()};
+    if(row.code) row.code=row.code.toUpperCase();
+    checkRow(key,row,project);
+    const rows=existing?project[key].map(item=>item.id===row.id?row:item):[...project[key],row];
+    await commit({...project,[key]:rows});
+    $('editor').close();
+   }
+   render();
+   notify(db?'Cambios guardados.':'Cambios aplicados. Exporta el JSON para conservarlos.');
+  }catch(error){
+   if(!inlineError) throw error;
+   inlineError.hidden=false;
+   inlineError.textContent=error?.message||'No se pudo guardar el registro.';
+  }finally{button.disabled=false;}
+ });
+});
+document.addEventListener('click',event=>{
+ const button=event.target.closest('button');
+ if(!button||!ready) return;
+ const {go,add,edit,delete:remove,id:recordId}=button.dataset;
+ if(button.dataset.mapType||button.dataset.mapAction){
+  if(!saving) handleMapClick(button);
+ }else if(go){
+  mapDrag=null;
+  current=go;
+  render(true);
+ }else if(add){
+  openEditor(add);
+ }else if(edit){
+  const record=byId(edit,recordId);
+  if(record) openEditor(edit,record);
+ }else if(remove){
+  const record=byId(remove,recordId);
+  const reference=referenceTo(remove,recordId);
+  if(reference){notify('Quita primero el vínculo en '+reference+'.');return;}
+  if(record&&confirm('¿Eliminar «'+label(record)+'»?')){
+   perform(async()=>{
+    await commit({...project,[remove]:project[remove].filter(row=>row.id!==recordId)});
+    render();
+    notify('Registro eliminado.');
+   });
+  }
+ }else if(button.id==='cancel-edit'){
+  $('editor').close();
+ }else if(button.id==='import-button'){
+  $('import-file').click();
+ }else if(button.id==='export-button'){
+  exportProject();
+ }else if(button.id==='print-button'){
+  perform(async()=>{
+   const printView=$('print-view');
+   printView.innerHTML=reportHTML('print');
+   await Promise.all([...printView.querySelectorAll('img')].map(image=>image.decode().catch(()=>{})));
+   const originalTitle=document.title;
+   document.title='Informe técnico - Proyecto '+(project.meta.nn||'NN');
+   window.print();
+   document.title=originalTitle;
+  });
+ }
+});
+$('import-file').addEventListener('change',event=>{
+ const file=event.target.files[0];
+ event.target.value='';
+ if(!file) return;
+ perform(async()=>{
+  let decoded;
+  try{decoded=JSON.parse(await file.text());}catch{throw new Error('El archivo no contiene JSON válido.');}
+  const next=fromJSON(decoded);
+  const hasData=mapState().nodes.length||Object.keys(project.meta).length||Object.keys(project.case).length||
+   Object.keys(project.cloud).length||Object.keys(project.build).length||
+   lists.some(key=>key==='tests'?project.tests.length!==4||project.tests.some(row=>row.command||row.actual||row.control||row.evidence||
+    !baseTests.some(([code,title,objective,expected])=>row.code===code&&row.title===title&&row.objective===objective&&row.expected===expected)):project[key].length);
+  if(hasData&&!confirm('La importación reemplazará el proyecto abierto. ¿Continuar?')) return;
+  await commit(next);
+  mapSelected='';
+  mapConnecting=false;
+  current='dashboard';
+  render(true);
+  notify('Proyecto restaurado, incluidas las evidencias.');
+ });
+});
+window.addEventListener('beforeprint',()=>{
+ if(!$('print-view').firstChild) $('print-view').innerHTML=reportHTML('print');
+});
+window.addEventListener('afterprint',()=>{$('print-view').textContent='';});
+const nistVersion="5.2.0";
+const nistFamilies={"AC":"Control de acceso","AT":"Sensibilización y capacitación","AU":"Auditoría y rendición de cuentas","CA":"Evaluación, autorización y monitoreo","CM":"Gestión de la configuración","CP":"Planificación de contingencias","IA":"Identificación y autenticación","IR":"Respuesta a incidentes","MA":"Mantenimiento","MP":"Protección de medios","PE":"Protección física y ambiental","PL":"Planificación","PM":"Gestión del programa","PS":"Seguridad del personal","PT":"Tratamiento de datos personales y transparencia","RA":"Evaluación de riesgos","SA":"Adquisición de sistemas y servicios","SC":"Protección de sistemas y comunicaciones","SI":"Integridad de sistemas e información","SR":"Gestión de riesgos de la cadena de suministro"};
+const nistEntries=[
+ ["AC-1","Policy and Procedures"],
+ ["AC-2","Account Management"],
+ ["AC-2(1)","Automated System Account Management"],
+ ["AC-2(2)","Automated Temporary and Emergency Account Management"],
+ ["AC-2(3)","Disable Accounts"],
+ ["AC-2(4)","Automated Audit Actions"],
+ ["AC-2(5)","Inactivity Logout"],
+ ["AC-2(6)","Dynamic Privilege Management"],
+ ["AC-2(7)","Privileged User Accounts"],
+ ["AC-2(8)","Dynamic Account Management"],
+ ["AC-2(9)","Restrictions on Use of Shared and Group Accounts"],
+ ["AC-2(10)","Shared and Group Account Credential Change",1],
+ ["AC-2(11)","Usage Conditions"],
+ ["AC-2(12)","Account Monitoring for Atypical Usage"],
+ ["AC-2(13)","Disable Accounts for High-risk Individuals"],
+ ["AC-3","Access Enforcement"],
+ ["AC-3(1)","Restricted Access to Privileged Functions",1],
+ ["AC-3(2)","Dual Authorization"],
+ ["AC-3(3)","Mandatory Access Control"],
+ ["AC-3(4)","Discretionary Access Control"],
+ ["AC-3(5)","Security-relevant Information"],
+ ["AC-3(6)","Protection of User and System Information",1],
+ ["AC-3(7)","Role-based Access Control"],
+ ["AC-3(8)","Revocation of Access Authorizations"],
+ ["AC-3(9)","Controlled Release"],
+ ["AC-3(10)","Audited Override of Access Control Mechanisms"],
+ ["AC-3(11)","Restrict Access to Specific Information Types"],
+ ["AC-3(12)","Assert and Enforce Application Access"],
+ ["AC-3(13)","Attribute-based Access Control"],
+ ["AC-3(14)","Individual Access"],
+ ["AC-3(15)","Discretionary and Mandatory Access Control"],
+ ["AC-4","Information Flow Enforcement"],
+ ["AC-4(1)","Object Security and Privacy Attributes"],
+ ["AC-4(2)","Processing Domains"],
+ ["AC-4(3)","Dynamic Information Flow Control"],
+ ["AC-4(4)","Flow Control of Encrypted Information"],
+ ["AC-4(5)","Embedded Data Types"],
+ ["AC-4(6)","Metadata"],
+ ["AC-4(7)","One-way Flow Mechanisms"],
+ ["AC-4(8)","Security and Privacy Policy Filters"],
+ ["AC-4(9)","Human Reviews"],
+ ["AC-4(10)","Enable and Disable Security or Privacy Policy Filters"],
+ ["AC-4(11)","Configuration of Security or Privacy Policy Filters"],
+ ["AC-4(12)","Data Type Identifiers"],
+ ["AC-4(13)","Decomposition into Policy-relevant Subcomponents"],
+ ["AC-4(14)","Security or Privacy Policy Filter Constraints"],
+ ["AC-4(15)","Detection of Unsanctioned Information"],
+ ["AC-4(16)","Information Transfers on Interconnected Systems",1],
+ ["AC-4(17)","Domain Authentication"],
+ ["AC-4(18)","Security Attribute Binding",1],
+ ["AC-4(19)","Validation of Metadata"],
+ ["AC-4(20)","Approved Solutions"],
+ ["AC-4(21)","Physical or Logical Separation of Information Flows"],
+ ["AC-4(22)","Access Only"],
+ ["AC-4(23)","Modify Non-releasable Information"],
+ ["AC-4(24)","Internal Normalized Format"],
+ ["AC-4(25)","Data Sanitization"],
+ ["AC-4(26)","Audit Filtering Actions"],
+ ["AC-4(27)","Redundant/Independent Filtering Mechanisms"],
+ ["AC-4(28)","Linear Filter Pipelines"],
+ ["AC-4(29)","Filter Orchestration Engines"],
+ ["AC-4(30)","Filter Mechanisms Using Multiple Processes"],
+ ["AC-4(31)","Failed Content Transfer Prevention"],
+ ["AC-4(32)","Process Requirements for Information Transfer"],
+ ["AC-5","Separation of Duties"],
+ ["AC-6","Least Privilege"],
+ ["AC-6(1)","Authorize Access to Security Functions"],
+ ["AC-6(2)","Non-privileged Access for Nonsecurity Functions"],
+ ["AC-6(3)","Network Access to Privileged Commands"],
+ ["AC-6(4)","Separate Processing Domains"],
+ ["AC-6(5)","Privileged Accounts"],
+ ["AC-6(6)","Privileged Access by Non-organizational Users"],
+ ["AC-6(7)","Review of User Privileges"],
+ ["AC-6(8)","Privilege Levels for Code Execution"],
+ ["AC-6(9)","Log Use of Privileged Functions"],
+ ["AC-6(10)","Prohibit Non-privileged Users from Executing Privileged Functions"],
+ ["AC-7","Unsuccessful Logon Attempts"],
+ ["AC-7(1)","Automatic Account Lock",1],
+ ["AC-7(2)","Purge or Wipe Mobile Device"],
+ ["AC-7(3)","Biometric Attempt Limiting"],
+ ["AC-7(4)","Use of Alternate Authentication Factor"],
+ ["AC-8","System Use Notification"],
+ ["AC-9","Previous Logon Notification"],
+ ["AC-9(1)","Unsuccessful Logons"],
+ ["AC-9(2)","Successful and Unsuccessful Logons"],
+ ["AC-9(3)","Notification of Account Changes"],
+ ["AC-9(4)","Additional Logon Information"],
+ ["AC-10","Concurrent Session Control"],
+ ["AC-11","Device Lock"],
+ ["AC-11(1)","Pattern-hiding Displays"],
+ ["AC-12","Session Termination"],
+ ["AC-12(1)","User-initiated Logouts"],
+ ["AC-12(2)","Termination Message"],
+ ["AC-12(3)","Timeout Warning Message"],
+ ["AC-13","Supervision and Review — Access Control",1],
+ ["AC-14","Permitted Actions Without Identification or Authentication"],
+ ["AC-14(1)","Necessary Uses",1],
+ ["AC-15","Automated Marking",1],
+ ["AC-16","Security and Privacy Attributes"],
+ ["AC-16(1)","Dynamic Attribute Association"],
+ ["AC-16(2)","Attribute Value Changes by Authorized Individuals"],
+ ["AC-16(3)","Maintenance of Attribute Associations by System"],
+ ["AC-16(4)","Association of Attributes by Authorized Individuals"],
+ ["AC-16(5)","Attribute Displays on Objects to Be Output"],
+ ["AC-16(6)","Maintenance of Attribute Association"],
+ ["AC-16(7)","Consistent Attribute Interpretation"],
+ ["AC-16(8)","Association Techniques and Technologies"],
+ ["AC-16(9)","Attribute Reassignment — Regrading Mechanisms"],
+ ["AC-16(10)","Attribute Configuration by Authorized Individuals"],
+ ["AC-17","Remote Access"],
+ ["AC-17(1)","Monitoring and Control"],
+ ["AC-17(2)","Protection of Confidentiality and Integrity Using Encryption"],
+ ["AC-17(3)","Managed Access Control Points"],
+ ["AC-17(4)","Privileged Commands and Access"],
+ ["AC-17(5)","Monitoring for Unauthorized Connections",1],
+ ["AC-17(6)","Protection of Mechanism Information"],
+ ["AC-17(7)","Additional Protection for Security Function Access",1],
+ ["AC-17(8)","Disable Nonsecure Network Protocols",1],
+ ["AC-17(9)","Disconnect or Disable Access"],
+ ["AC-17(10)","Authenticate Remote Commands"],
+ ["AC-18","Wireless Access"],
+ ["AC-18(1)","Authentication and Encryption"],
+ ["AC-18(2)","Monitoring Unauthorized Connections",1],
+ ["AC-18(3)","Disable Wireless Networking"],
+ ["AC-18(4)","Restrict Configurations by Users"],
+ ["AC-18(5)","Antennas and Transmission Power Levels"],
+ ["AC-19","Access Control for Mobile Devices"],
+ ["AC-19(1)","Use of Writable and Portable Storage Devices",1],
+ ["AC-19(2)","Use of Personally Owned Portable Storage Devices",1],
+ ["AC-19(3)","Use of Portable Storage Devices with No Identifiable Owner",1],
+ ["AC-19(4)","Restrictions for Classified Information"],
+ ["AC-19(5)","Full Device or Container-based Encryption"],
+ ["AC-20","Use of External Systems"],
+ ["AC-20(1)","Limits on Authorized Use"],
+ ["AC-20(2)","Portable Storage Devices — Restricted Use"],
+ ["AC-20(3)","Non-organizationally Owned Systems — Restricted Use"],
+ ["AC-20(4)","Network Accessible Storage Devices — Prohibited Use"],
+ ["AC-20(5)","Portable Storage Devices — Prohibited Use"],
+ ["AC-21","Information Sharing"],
+ ["AC-21(1)","Automated Decision Support"],
+ ["AC-21(2)","Information Search and Retrieval"],
+ ["AC-22","Publicly Accessible Content"],
+ ["AC-23","Data Mining Protection"],
+ ["AC-24","Access Control Decisions"],
+ ["AC-24(1)","Transmit Access Authorization Information"],
+ ["AC-24(2)","No User or Process Identity"],
+ ["AC-25","Reference Monitor"],
+ ["AT-1","Policy and Procedures"],
+ ["AT-2","Literacy Training and Awareness"],
+ ["AT-2(1)","Practical Exercises"],
+ ["AT-2(2)","Insider Threat"],
+ ["AT-2(3)","Social Engineering and Mining"],
+ ["AT-2(4)","Suspicious Communications and Anomalous System Behavior"],
+ ["AT-2(5)","Advanced Persistent Threat"],
+ ["AT-2(6)","Cyber Threat Environment"],
+ ["AT-3","Role-based Training"],
+ ["AT-3(1)","Environmental Controls"],
+ ["AT-3(2)","Physical Security Controls"],
+ ["AT-3(3)","Practical Exercises"],
+ ["AT-3(4)","Suspicious Communications and Anomalous System Behavior",1],
+ ["AT-3(5)","Processing Personally Identifiable Information"],
+ ["AT-4","Training Records"],
+ ["AT-5","Contacts with Security Groups and Associations",1],
+ ["AT-6","Training Feedback"],
+ ["AU-1","Policy and Procedures"],
+ ["AU-2","Event Logging"],
+ ["AU-2(1)","Compilation of Audit Records from Multiple Sources",1],
+ ["AU-2(2)","Selection of Audit Events by Component",1],
+ ["AU-2(3)","Reviews and Updates",1],
+ ["AU-2(4)","Privileged Functions",1],
+ ["AU-3","Content of Audit Records"],
+ ["AU-3(1)","Additional Audit Information"],
+ ["AU-3(2)","Centralized Management of Planned Audit Record Content",1],
+ ["AU-3(3)","Limit Personally Identifiable Information Elements"],
+ ["AU-4","Audit Log Storage Capacity"],
+ ["AU-4(1)","Transfer to Alternate Storage"],
+ ["AU-5","Response to Audit Logging Process Failures"],
+ ["AU-5(1)","Storage Capacity Warning"],
+ ["AU-5(2)","Real-time Alerts"],
+ ["AU-5(3)","Configurable Traffic Volume Thresholds"],
+ ["AU-5(4)","Shutdown on Failure"],
+ ["AU-5(5)","Alternate Audit Logging Capability"],
+ ["AU-6","Audit Record Review, Analysis, and Reporting"],
+ ["AU-6(1)","Automated Process Integration"],
+ ["AU-6(2)","Automated Security Alerts",1],
+ ["AU-6(3)","Correlate Audit Record Repositories"],
+ ["AU-6(4)","Central Review and Analysis"],
+ ["AU-6(5)","Integrated Analysis of Audit Records"],
+ ["AU-6(6)","Correlation with Physical Monitoring"],
+ ["AU-6(7)","Permitted Actions"],
+ ["AU-6(8)","Full Text Analysis of Privileged Commands"],
+ ["AU-6(9)","Correlation with Information from Nontechnical Sources"],
+ ["AU-6(10)","Audit Level Adjustment",1],
+ ["AU-7","Audit Record Reduction and Report Generation"],
+ ["AU-7(1)","Automatic Processing"],
+ ["AU-7(2)","Automatic Sort and Search",1],
+ ["AU-8","Time Stamps"],
+ ["AU-8(1)","Synchronization with Authoritative Time Source",1],
+ ["AU-8(2)","Secondary Authoritative Time Source",1],
+ ["AU-9","Protection of Audit Information"],
+ ["AU-9(1)","Hardware Write-once Media"],
+ ["AU-9(2)","Store on Separate Physical Systems or Components"],
+ ["AU-9(3)","Cryptographic Protection"],
+ ["AU-9(4)","Access by Subset of Privileged Users"],
+ ["AU-9(5)","Dual Authorization"],
+ ["AU-9(6)","Read-only Access"],
+ ["AU-9(7)","Store on Component with Different Operating System"],
+ ["AU-10","Non-repudiation"],
+ ["AU-10(1)","Association of Identities"],
+ ["AU-10(2)","Validate Binding of Information Producer Identity"],
+ ["AU-10(3)","Chain of Custody"],
+ ["AU-10(4)","Validate Binding of Information Reviewer Identity"],
+ ["AU-10(5)","Digital Signatures",1],
+ ["AU-11","Audit Record Retention"],
+ ["AU-11(1)","Long-term Retrieval Capability"],
+ ["AU-12","Audit Record Generation"],
+ ["AU-12(1)","System-wide and Time-correlated Audit Trail"],
+ ["AU-12(2)","Standardized Formats"],
+ ["AU-12(3)","Changes by Authorized Individuals"],
+ ["AU-12(4)","Query Parameter Audits of Personally Identifiable Information"],
+ ["AU-13","Monitoring for Information Disclosure"],
+ ["AU-13(1)","Use of Automated Tools"],
+ ["AU-13(2)","Review of Monitored Sites"],
+ ["AU-13(3)","Unauthorized Replication of Information"],
+ ["AU-14","Session Audit"],
+ ["AU-14(1)","System Start-up"],
+ ["AU-14(2)","Capture and Record Content",1],
+ ["AU-14(3)","Remote Viewing and Listening"],
+ ["AU-15","Alternate Audit Logging Capability",1],
+ ["AU-16","Cross-organizational Audit Logging"],
+ ["AU-16(1)","Identity Preservation"],
+ ["AU-16(2)","Sharing of Audit Information"],
+ ["AU-16(3)","Disassociability"],
+ ["CA-1","Policy and Procedures"],
+ ["CA-2","Control Assessments"],
+ ["CA-2(1)","Independent Assessors"],
+ ["CA-2(2)","Specialized Assessments"],
+ ["CA-2(3)","Leveraging Results from External Organizations"],
+ ["CA-3","Information Exchange"],
+ ["CA-3(1)","Unclassified National Security System Connections",1],
+ ["CA-3(2)","Classified National Security System Connections",1],
+ ["CA-3(3)","Unclassified Non-national Security System Connections",1],
+ ["CA-3(4)","Connections to Public Networks",1],
+ ["CA-3(5)","Restrictions on External System Connections",1],
+ ["CA-3(6)","Transfer Authorizations"],
+ ["CA-3(7)","Transitive Information Exchanges"],
+ ["CA-4","Security Certification",1],
+ ["CA-5","Plan of Action and Milestones"],
+ ["CA-5(1)","Automation Support for Accuracy and Currency"],
+ ["CA-6","Authorization"],
+ ["CA-6(1)","Joint Authorization — Intra-organization"],
+ ["CA-6(2)","Joint Authorization — Inter-organization"],
+ ["CA-7","Continuous Monitoring"],
+ ["CA-7(1)","Independent Assessment"],
+ ["CA-7(2)","Types of Assessments",1],
+ ["CA-7(3)","Trend Analyses"],
+ ["CA-7(4)","Risk Monitoring"],
+ ["CA-7(5)","Consistency Analysis"],
+ ["CA-7(6)","Automation Support for Monitoring"],
+ ["CA-8","Penetration Testing"],
+ ["CA-8(1)","Independent Penetration Testing Agent or Team"],
+ ["CA-8(2)","Red Team Exercises"],
+ ["CA-8(3)","Facility Penetration Testing"],
+ ["CA-9","Internal System Connections"],
+ ["CA-9(1)","Compliance Checks"],
+ ["CM-1","Policy and Procedures"],
+ ["CM-2","Baseline Configuration"],
+ ["CM-2(1)","Reviews and Updates",1],
+ ["CM-2(2)","Automation Support for Accuracy and Currency"],
+ ["CM-2(3)","Retention of Previous Configurations"],
+ ["CM-2(4)","Unauthorized Software",1],
+ ["CM-2(5)","Authorized Software",1],
+ ["CM-2(6)","Development and Test Environments"],
+ ["CM-2(7)","Configure Systems and Components for High-risk Areas"],
+ ["CM-3","Configuration Change Control"],
+ ["CM-3(1)","Automated Documentation, Notification, and Prohibition of Changes"],
+ ["CM-3(2)","Testing, Validation, and Documentation of Changes"],
+ ["CM-3(3)","Automated Change Implementation"],
+ ["CM-3(4)","Security and Privacy Representatives"],
+ ["CM-3(5)","Automated Security Response"],
+ ["CM-3(6)","Cryptography Management"],
+ ["CM-3(7)","Review System Changes"],
+ ["CM-3(8)","Prevent or Restrict Configuration Changes"],
+ ["CM-4","Impact Analyses"],
+ ["CM-4(1)","Separate Test Environments"],
+ ["CM-4(2)","Verification of Controls"],
+ ["CM-5","Access Restrictions for Change"],
+ ["CM-5(1)","Automated Access Enforcement and Audit Records"],
+ ["CM-5(2)","Review System Changes",1],
+ ["CM-5(3)","Signed Components",1],
+ ["CM-5(4)","Dual Authorization"],
+ ["CM-5(5)","Privilege Limitation for Production and Operation"],
+ ["CM-5(6)","Limit Library Privileges"],
+ ["CM-5(7)","Automatic Implementation of Security Safeguards",1],
+ ["CM-6","Configuration Settings"],
+ ["CM-6(1)","Automated Management, Application, and Verification"],
+ ["CM-6(2)","Respond to Unauthorized Changes"],
+ ["CM-6(3)","Unauthorized Change Detection",1],
+ ["CM-6(4)","Conformance Demonstration",1],
+ ["CM-7","Least Functionality"],
+ ["CM-7(1)","Periodic Review"],
+ ["CM-7(2)","Prevent Program Execution"],
+ ["CM-7(3)","Registration Compliance"],
+ ["CM-7(4)","Unauthorized Software — Deny-by-exception"],
+ ["CM-7(5)","Authorized Software — Allow-by-exception"],
+ ["CM-7(6)","Confined Environments with Limited Privileges"],
+ ["CM-7(7)","Code Execution in Protected Environments"],
+ ["CM-7(8)","Binary or Machine Executable Code"],
+ ["CM-7(9)","Prohibiting The Use of Unauthorized Hardware"],
+ ["CM-8","System Component Inventory"],
+ ["CM-8(1)","Updates During Installation and Removal"],
+ ["CM-8(2)","Automated Maintenance"],
+ ["CM-8(3)","Automated Unauthorized Component Detection"],
+ ["CM-8(4)","Accountability Information"],
+ ["CM-8(5)","No Duplicate Accounting of Components",1],
+ ["CM-8(6)","Assessed Configurations and Approved Deviations"],
+ ["CM-8(7)","Centralized Repository"],
+ ["CM-8(8)","Automated Location Tracking"],
+ ["CM-8(9)","Assignment of Components to Systems"],
+ ["CM-9","Configuration Management Plan"],
+ ["CM-9(1)","Assignment of Responsibility"],
+ ["CM-10","Software Usage Restrictions"],
+ ["CM-10(1)","Open-source Software"],
+ ["CM-11","User-installed Software"],
+ ["CM-11(1)","Alerts for Unauthorized Installations",1],
+ ["CM-11(2)","Software Installation with Privileged Status"],
+ ["CM-11(3)","Automated Enforcement and Monitoring"],
+ ["CM-12","Information Location"],
+ ["CM-12(1)","Automated Tools to Support Information Location"],
+ ["CM-13","Data Action Mapping"],
+ ["CM-14","Signed Components"],
+ ["CP-1","Policy and Procedures"],
+ ["CP-2","Contingency Plan"],
+ ["CP-2(1)","Coordinate with Related Plans"],
+ ["CP-2(2)","Capacity Planning"],
+ ["CP-2(3)","Resume Mission and Business Functions"],
+ ["CP-2(4)","Resume All Mission and Business Functions",1],
+ ["CP-2(5)","Continue Mission and Business Functions"],
+ ["CP-2(6)","Alternate Processing and Storage Sites"],
+ ["CP-2(7)","Coordinate with External Service Providers"],
+ ["CP-2(8)","Identify Critical Assets"],
+ ["CP-3","Contingency Training"],
+ ["CP-3(1)","Simulated Events"],
+ ["CP-3(2)","Mechanisms Used in Training Environments"],
+ ["CP-4","Contingency Plan Testing"],
+ ["CP-4(1)","Coordinate with Related Plans"],
+ ["CP-4(2)","Alternate Processing Site"],
+ ["CP-4(3)","Automated Testing"],
+ ["CP-4(4)","Full Recovery and Reconstitution"],
+ ["CP-4(5)","Self-challenge"],
+ ["CP-5","Contingency Plan Update",1],
+ ["CP-6","Alternate Storage Site"],
+ ["CP-6(1)","Separation from Primary Site"],
+ ["CP-6(2)","Recovery Time and Recovery Point Objectives"],
+ ["CP-6(3)","Accessibility"],
+ ["CP-7","Alternate Processing Site"],
+ ["CP-7(1)","Separation from Primary Site"],
+ ["CP-7(2)","Accessibility"],
+ ["CP-7(3)","Priority of Service"],
+ ["CP-7(4)","Preparation for Use"],
+ ["CP-7(5)","Equivalent Information Security Safeguards",1],
+ ["CP-7(6)","Inability to Return to Primary Site"],
+ ["CP-8","Telecommunications Services"],
+ ["CP-8(1)","Priority of Service Provisions"],
+ ["CP-8(2)","Single Points of Failure"],
+ ["CP-8(3)","Separation of Primary and Alternate Providers"],
+ ["CP-8(4)","Provider Contingency Plan"],
+ ["CP-8(5)","Alternate Telecommunication Service Testing"],
+ ["CP-9","System Backup"],
+ ["CP-9(1)","Testing for Reliability and Integrity"],
+ ["CP-9(2)","Test Restoration Using Sampling"],
+ ["CP-9(3)","Separate Storage for Critical Information"],
+ ["CP-9(4)","Protection from Unauthorized Modification",1],
+ ["CP-9(5)","Transfer to Alternate Storage Site"],
+ ["CP-9(6)","Redundant Secondary System"],
+ ["CP-9(7)","Dual Authorization for Deletion or Destruction"],
+ ["CP-9(8)","Cryptographic Protection"],
+ ["CP-10","System Recovery and Reconstitution"],
+ ["CP-10(1)","Contingency Plan Testing",1],
+ ["CP-10(2)","Transaction Recovery"],
+ ["CP-10(3)","Compensating Security Controls",1],
+ ["CP-10(4)","Restore Within Time Period"],
+ ["CP-10(5)","Failover Capability",1],
+ ["CP-10(6)","Component Protection"],
+ ["CP-11","Alternate Communications Protocols"],
+ ["CP-12","Safe Mode"],
+ ["CP-13","Alternative Security Mechanisms"],
+ ["IA-1","Policy and Procedures"],
+ ["IA-2","Identification and Authentication (Organizational Users)"],
+ ["IA-2(1)","Multi-factor Authentication to Privileged Accounts"],
+ ["IA-2(2)","Multi-factor Authentication to Non-privileged Accounts"],
+ ["IA-2(3)","Local Access to Privileged Accounts",1],
+ ["IA-2(4)","Local Access to Non-privileged Accounts",1],
+ ["IA-2(5)","Individual Authentication with Group Authentication"],
+ ["IA-2(6)","Access to Accounts —separate Device"],
+ ["IA-2(7)","Network Access to Non-privileged Accounts — Separate Device",1],
+ ["IA-2(8)","Access to Accounts — Replay Resistant"],
+ ["IA-2(9)","Network Access to Non-privileged Accounts — Replay Resistant",1],
+ ["IA-2(10)","Single Sign-on"],
+ ["IA-2(11)","Remote Access — Separate Device",1],
+ ["IA-2(12)","Acceptance of PIV Credentials"],
+ ["IA-2(13)","Out-of-band Authentication"],
+ ["IA-3","Device Identification and Authentication"],
+ ["IA-3(1)","Cryptographic Bidirectional Authentication"],
+ ["IA-3(2)","Cryptographic Bidirectional Network Authentication",1],
+ ["IA-3(3)","Dynamic Address Allocation"],
+ ["IA-3(4)","Device Attestation"],
+ ["IA-4","Identifier Management"],
+ ["IA-4(1)","Prohibit Account Identifiers as Public Identifiers"],
+ ["IA-4(2)","Supervisor Authorization",1],
+ ["IA-4(3)","Multiple Forms of Certification",1],
+ ["IA-4(4)","Identify User Status"],
+ ["IA-4(5)","Dynamic Management"],
+ ["IA-4(6)","Cross-organization Management"],
+ ["IA-4(7)","In-person Registration",1],
+ ["IA-4(8)","Pairwise Pseudonymous Identifiers"],
+ ["IA-4(9)","Attribute Maintenance and Protection"],
+ ["IA-5","Authenticator Management"],
+ ["IA-5(1)","Password-based Authentication"],
+ ["IA-5(2)","Public Key-based Authentication"],
+ ["IA-5(3)","In-person or Trusted External Party Registration",1],
+ ["IA-5(4)","Automated Support for Password Strength Determination",1],
+ ["IA-5(5)","Change Authenticators Prior to Delivery"],
+ ["IA-5(6)","Protection of Authenticators"],
+ ["IA-5(7)","No Embedded Unencrypted Static Authenticators"],
+ ["IA-5(8)","Multiple System Accounts"],
+ ["IA-5(9)","Federated Credential Management"],
+ ["IA-5(10)","Dynamic Credential Binding"],
+ ["IA-5(11)","Hardware Token-based Authentication",1],
+ ["IA-5(12)","Biometric Authentication Performance"],
+ ["IA-5(13)","Expiration of Cached Authenticators"],
+ ["IA-5(14)","Managing Content of PKI Trust Stores"],
+ ["IA-5(15)","GSA-approved Products and Services"],
+ ["IA-5(16)","In-person or Trusted External Party Authenticator Issuance"],
+ ["IA-5(17)","Presentation Attack Detection for Biometric Authenticators"],
+ ["IA-5(18)","Password Managers"],
+ ["IA-6","Authentication Feedback"],
+ ["IA-7","Cryptographic Module Authentication"],
+ ["IA-8","Identification and Authentication (Non-organizational Users)"],
+ ["IA-8(1)","Acceptance of PIV Credentials from Other Agencies"],
+ ["IA-8(2)","Acceptance of External Authenticators"],
+ ["IA-8(3)","Use of FICAM-approved Products",1],
+ ["IA-8(4)","Use of Defined Profiles"],
+ ["IA-8(5)","Acceptance of PIV-I Credentials"],
+ ["IA-8(6)","Disassociability"],
+ ["IA-9","Service Identification and Authentication"],
+ ["IA-9(1)","Information Exchange",1],
+ ["IA-9(2)","Transmission of Decisions",1],
+ ["IA-10","Adaptive Authentication"],
+ ["IA-11","Re-authentication"],
+ ["IA-12","Identity Proofing"],
+ ["IA-12(1)","Supervisor Authorization"],
+ ["IA-12(2)","Identity Evidence"],
+ ["IA-12(3)","Identity Evidence Validation and Verification"],
+ ["IA-12(4)","In-person Validation and Verification"],
+ ["IA-12(5)","Address Confirmation"],
+ ["IA-12(6)","Accept Externally-proofed Identities"],
+ ["IA-13","Identity Providers and Authorization Servers"],
+ ["IA-13(1)","Protection of Cryptographic Keys"],
+ ["IA-13(2)","Verification of Identity Assertions and Access Tokens"],
+ ["IA-13(3)","Token Management"],
+ ["IR-1","Policy and Procedures"],
+ ["IR-2","Incident Response Training"],
+ ["IR-2(1)","Simulated Events"],
+ ["IR-2(2)","Automated Training Environments"],
+ ["IR-2(3)","Breach"],
+ ["IR-3","Incident Response Testing"],
+ ["IR-3(1)","Automated Testing"],
+ ["IR-3(2)","Coordination with Related Plans"],
+ ["IR-3(3)","Continuous Improvement"],
+ ["IR-4","Incident Handling"],
+ ["IR-4(1)","Automated Incident Handling Processes"],
+ ["IR-4(2)","Dynamic Reconfiguration"],
+ ["IR-4(3)","Continuity of Operations"],
+ ["IR-4(4)","Information Correlation"],
+ ["IR-4(5)","Automatic Disabling of System"],
+ ["IR-4(6)","Insider Threats"],
+ ["IR-4(7)","Insider Threats — Intra-organization Coordination"],
+ ["IR-4(8)","Correlation with External Organizations"],
+ ["IR-4(9)","Dynamic Response Capability"],
+ ["IR-4(10)","Supply Chain Coordination"],
+ ["IR-4(11)","Integrated Incident Response Team"],
+ ["IR-4(12)","Malicious Code and Forensic Analysis"],
+ ["IR-4(13)","Behavior Analysis"],
+ ["IR-4(14)","Security Operations Center"],
+ ["IR-4(15)","Public Relations and Reputation Repair"],
+ ["IR-5","Incident Monitoring"],
+ ["IR-5(1)","Automated Tracking, Data Collection, and Analysis"],
+ ["IR-6","Incident Reporting"],
+ ["IR-6(1)","Automated Reporting"],
+ ["IR-6(2)","Vulnerabilities Related to Incidents"],
+ ["IR-6(3)","Supply Chain Coordination"],
+ ["IR-7","Incident Response Assistance"],
+ ["IR-7(1)","Automation Support for Availability of Information and Support"],
+ ["IR-7(2)","Coordination with External Providers"],
+ ["IR-8","Incident Response Plan"],
+ ["IR-8(1)","Breaches"],
+ ["IR-9","Information Spillage Response"],
+ ["IR-9(1)","Responsible Personnel",1],
+ ["IR-9(2)","Training"],
+ ["IR-9(3)","Post-spill Operations"],
+ ["IR-9(4)","Exposure to Unauthorized Personnel"],
+ ["IR-10","Integrated Information Security Analysis Team",1],
+ ["MA-1","Policy and Procedures"],
+ ["MA-2","Controlled Maintenance"],
+ ["MA-2(1)","Record Content",1],
+ ["MA-2(2)","Automated Maintenance Activities"],
+ ["MA-3","Maintenance Tools"],
+ ["MA-3(1)","Inspect Tools"],
+ ["MA-3(2)","Inspect Media"],
+ ["MA-3(3)","Prevent Unauthorized Removal"],
+ ["MA-3(4)","Restricted Tool Use"],
+ ["MA-3(5)","Execution with Privilege"],
+ ["MA-3(6)","Software Updates and Patches"],
+ ["MA-4","Nonlocal Maintenance"],
+ ["MA-4(1)","Logging and Review"],
+ ["MA-4(2)","Document Nonlocal Maintenance",1],
+ ["MA-4(3)","Comparable Security and Sanitization"],
+ ["MA-4(4)","Authentication and Separation of Maintenance Sessions"],
+ ["MA-4(5)","Approvals and Notifications"],
+ ["MA-4(6)","Cryptographic Protection"],
+ ["MA-4(7)","Disconnect Verification"],
+ ["MA-5","Maintenance Personnel"],
+ ["MA-5(1)","Individuals Without Appropriate Access"],
+ ["MA-5(2)","Security Clearances for Classified Systems"],
+ ["MA-5(3)","Citizenship Requirements for Classified Systems"],
+ ["MA-5(4)","Foreign Nationals"],
+ ["MA-5(5)","Non-system Maintenance"],
+ ["MA-6","Timely Maintenance"],
+ ["MA-6(1)","Preventive Maintenance"],
+ ["MA-6(2)","Predictive Maintenance"],
+ ["MA-6(3)","Automated Support for Predictive Maintenance"],
+ ["MA-7","Field Maintenance"],
+ ["MP-1","Policy and Procedures"],
+ ["MP-2","Media Access"],
+ ["MP-2(1)","Automated Restricted Access",1],
+ ["MP-2(2)","Cryptographic Protection",1],
+ ["MP-3","Media Marking"],
+ ["MP-4","Media Storage"],
+ ["MP-4(1)","Cryptographic Protection",1],
+ ["MP-4(2)","Automated Restricted Access"],
+ ["MP-5","Media Transport"],
+ ["MP-5(1)","Protection Outside of Controlled Areas",1],
+ ["MP-5(2)","Documentation of Activities",1],
+ ["MP-5(3)","Custodians"],
+ ["MP-5(4)","Cryptographic Protection",1],
+ ["MP-6","Media Sanitization"],
+ ["MP-6(1)","Review, Approve, Track, Document, and Verify"],
+ ["MP-6(2)","Equipment Testing"],
+ ["MP-6(3)","Nondestructive Techniques"],
+ ["MP-6(4)","Controlled Unclassified Information",1],
+ ["MP-6(5)","Classified Information",1],
+ ["MP-6(6)","Media Destruction",1],
+ ["MP-6(7)","Dual Authorization"],
+ ["MP-6(8)","Remote Purging or Wiping of Information"],
+ ["MP-7","Media Use"],
+ ["MP-7(1)","Prohibit Use Without Owner",1],
+ ["MP-7(2)","Prohibit Use of Sanitization-resistant Media"],
+ ["MP-8","Media Downgrading"],
+ ["MP-8(1)","Documentation of Process"],
+ ["MP-8(2)","Equipment Testing"],
+ ["MP-8(3)","Controlled Unclassified Information"],
+ ["MP-8(4)","Classified Information"],
+ ["PE-1","Policy and Procedures"],
+ ["PE-2","Physical Access Authorizations"],
+ ["PE-2(1)","Access by Position or Role"],
+ ["PE-2(2)","Two Forms of Identification"],
+ ["PE-2(3)","Restrict Unescorted Access"],
+ ["PE-3","Physical Access Control"],
+ ["PE-3(1)","System Access"],
+ ["PE-3(2)","Facility and Systems"],
+ ["PE-3(3)","Continuous Guards"],
+ ["PE-3(4)","Lockable Casings"],
+ ["PE-3(5)","Tamper Protection"],
+ ["PE-3(6)","Facility Penetration Testing",1],
+ ["PE-3(7)","Physical Barriers"],
+ ["PE-3(8)","Access Control Vestibules"],
+ ["PE-4","Access Control for Transmission"],
+ ["PE-5","Access Control for Output Devices"],
+ ["PE-5(1)","Access to Output by Authorized Individuals",1],
+ ["PE-5(2)","Link to Individual Identity"],
+ ["PE-5(3)","Marking Output Devices",1],
+ ["PE-6","Monitoring Physical Access"],
+ ["PE-6(1)","Intrusion Alarms and Surveillance Equipment"],
+ ["PE-6(2)","Automated Intrusion Recognition and Responses"],
+ ["PE-6(3)","Video Surveillance"],
+ ["PE-6(4)","Monitoring Physical Access to Systems"],
+ ["PE-7","Visitor Control",1],
+ ["PE-8","Visitor Access Records"],
+ ["PE-8(1)","Automated Records Maintenance and Review"],
+ ["PE-8(2)","Physical Access Records",1],
+ ["PE-8(3)","Limit Personally Identifiable Information Elements"],
+ ["PE-9","Power Equipment and Cabling"],
+ ["PE-9(1)","Redundant Cabling"],
+ ["PE-9(2)","Automatic Voltage Controls"],
+ ["PE-10","Emergency Shutoff"],
+ ["PE-10(1)","Accidental and Unauthorized Activation",1],
+ ["PE-11","Emergency Power"],
+ ["PE-11(1)","Alternate Power Supply — Minimal Operational Capability"],
+ ["PE-11(2)","Alternate Power Supply — Self-contained"],
+ ["PE-12","Emergency Lighting"],
+ ["PE-12(1)","Essential Mission and Business Functions"],
+ ["PE-13","Fire Protection"],
+ ["PE-13(1)","Detection Systems — Automatic Activation and Notification"],
+ ["PE-13(2)","Suppression Systems — Automatic Activation and Notification"],
+ ["PE-13(3)","Automatic Fire Suppression",1],
+ ["PE-13(4)","Inspections"],
+ ["PE-14","Environmental Controls"],
+ ["PE-14(1)","Automatic Controls"],
+ ["PE-14(2)","Monitoring with Alarms and Notifications"],
+ ["PE-15","Water Damage Protection"],
+ ["PE-15(1)","Automation Support"],
+ ["PE-16","Delivery and Removal"],
+ ["PE-17","Alternate Work Site"],
+ ["PE-18","Location of System Components"],
+ ["PE-18(1)","Facility Site",1],
+ ["PE-19","Information Leakage"],
+ ["PE-19(1)","National Emissions Policies and Procedures"],
+ ["PE-20","Asset Monitoring and Tracking"],
+ ["PE-21","Electromagnetic Pulse Protection"],
+ ["PE-22","Component Marking"],
+ ["PE-23","Facility Location"],
+ ["PL-1","Policy and Procedures"],
+ ["PL-2","System Security and Privacy Plans"],
+ ["PL-2(1)","Concept of Operations",1],
+ ["PL-2(2)","Functional Architecture",1],
+ ["PL-2(3)","Plan and Coordinate with Other Organizational Entities",1],
+ ["PL-3","System Security Plan Update",1],
+ ["PL-4","Rules of Behavior"],
+ ["PL-4(1)","Social Media and External Site/Application Usage Restrictions"],
+ ["PL-5","Privacy Impact Assessment",1],
+ ["PL-6","Security-related Activity Planning",1],
+ ["PL-7","Concept of Operations"],
+ ["PL-8","Security and Privacy Architectures"],
+ ["PL-8(1)","Defense in Depth"],
+ ["PL-8(2)","Supplier Diversity"],
+ ["PL-9","Central Management"],
+ ["PL-10","Baseline Selection"],
+ ["PL-11","Baseline Tailoring"],
+ ["PM-1","Information Security Program Plan"],
+ ["PM-2","Information Security Program Leadership Role"],
+ ["PM-3","Information Security and Privacy Resources"],
+ ["PM-4","Plan of Action and Milestones Process"],
+ ["PM-5","System Inventory"],
+ ["PM-5(1)","Inventory of Personally Identifiable Information"],
+ ["PM-6","Measures of Performance"],
+ ["PM-7","Enterprise Architecture"],
+ ["PM-7(1)","Offloading"],
+ ["PM-8","Critical Infrastructure Plan"],
+ ["PM-9","Risk Management Strategy"],
+ ["PM-10","Authorization Process"],
+ ["PM-11","Mission and Business Process Definition"],
+ ["PM-12","Insider Threat Program"],
+ ["PM-13","Security and Privacy Workforce"],
+ ["PM-14","Testing, Training, and Monitoring"],
+ ["PM-15","Security and Privacy Groups and Associations"],
+ ["PM-16","Threat Awareness Program"],
+ ["PM-16(1)","Automated Means for Sharing Threat Intelligence"],
+ ["PM-17","Protecting Controlled Unclassified Information on External Systems"],
+ ["PM-18","Privacy Program Plan"],
+ ["PM-19","Privacy Program Leadership Role"],
+ ["PM-20","Dissemination of Privacy Program Information"],
+ ["PM-20(1)","Privacy Policies on Websites, Applications, and Digital Services"],
+ ["PM-21","Accounting of Disclosures"],
+ ["PM-22","Personally Identifiable Information Quality Management"],
+ ["PM-23","Data Governance Body"],
+ ["PM-24","Data Integrity Board"],
+ ["PM-25","Minimization of Personally Identifiable Information Used in Testing, Training, and Research"],
+ ["PM-26","Complaint Management"],
+ ["PM-27","Privacy Reporting"],
+ ["PM-28","Risk Framing"],
+ ["PM-29","Risk Management Program Leadership Roles"],
+ ["PM-30","Supply Chain Risk Management Strategy"],
+ ["PM-30(1)","Suppliers of Critical or Mission-essential Items"],
+ ["PM-31","Continuous Monitoring Strategy"],
+ ["PM-32","Purposing"],
+ ["PS-1","Policy and Procedures"],
+ ["PS-2","Position Risk Designation"],
+ ["PS-3","Personnel Screening"],
+ ["PS-3(1)","Classified Information"],
+ ["PS-3(2)","Formal Indoctrination"],
+ ["PS-3(3)","Information Requiring Special Protective Measures"],
+ ["PS-3(4)","Citizenship Requirements"],
+ ["PS-4","Personnel Termination"],
+ ["PS-4(1)","Post-employment Requirements"],
+ ["PS-4(2)","Automated Actions"],
+ ["PS-5","Personnel Transfer"],
+ ["PS-6","Access Agreements"],
+ ["PS-6(1)","Information Requiring Special Protection",1],
+ ["PS-6(2)","Classified Information Requiring Special Protection"],
+ ["PS-6(3)","Post-employment Requirements"],
+ ["PS-7","External Personnel Security"],
+ ["PS-8","Personnel Sanctions"],
+ ["PS-9","Position Descriptions"],
+ ["PT-1","Policy and Procedures"],
+ ["PT-2","Authority to Process Personally Identifiable Information"],
+ ["PT-2(1)","Data Tagging"],
+ ["PT-2(2)","Automation"],
+ ["PT-3","Personally Identifiable Information Processing Purposes"],
+ ["PT-3(1)","Data Tagging"],
+ ["PT-3(2)","Automation"],
+ ["PT-4","Consent"],
+ ["PT-4(1)","Tailored Consent"],
+ ["PT-4(2)","Just-in-time Consent"],
+ ["PT-4(3)","Revocation"],
+ ["PT-5","Privacy Notice"],
+ ["PT-5(1)","Just-in-time Notice"],
+ ["PT-5(2)","Privacy Act Statements"],
+ ["PT-6","System of Records Notice"],
+ ["PT-6(1)","Routine Uses"],
+ ["PT-6(2)","Exemption Rules"],
+ ["PT-7","Specific Categories of Personally Identifiable Information"],
+ ["PT-7(1)","Social Security Numbers"],
+ ["PT-7(2)","First Amendment Information"],
+ ["PT-8","Computer Matching Requirements"],
+ ["RA-1","Policy and Procedures"],
+ ["RA-2","Security Categorization"],
+ ["RA-2(1)","Impact-level Prioritization"],
+ ["RA-3","Risk Assessment"],
+ ["RA-3(1)","Supply Chain Risk Assessment"],
+ ["RA-3(2)","Use of All-source Intelligence"],
+ ["RA-3(3)","Dynamic Threat Awareness"],
+ ["RA-3(4)","Predictive Cyber Analytics"],
+ ["RA-4","Risk Assessment Update",1],
+ ["RA-5","Vulnerability Monitoring and Scanning"],
+ ["RA-5(1)","Update Tool Capability",1],
+ ["RA-5(2)","Update Vulnerabilities to Be Scanned"],
+ ["RA-5(3)","Breadth and Depth of Coverage"],
+ ["RA-5(4)","Discoverable Information"],
+ ["RA-5(5)","Privileged Access"],
+ ["RA-5(6)","Automated Trend Analyses"],
+ ["RA-5(7)","Automated Detection and Notification of Unauthorized Components",1],
+ ["RA-5(8)","Review Historic Audit Logs"],
+ ["RA-5(9)","Penetration Testing and Analyses",1],
+ ["RA-5(10)","Correlate Scanning Information"],
+ ["RA-5(11)","Public Disclosure Program"],
+ ["RA-6","Technical Surveillance Countermeasures Survey"],
+ ["RA-7","Risk Response"],
+ ["RA-8","Privacy Impact Assessments"],
+ ["RA-9","Criticality Analysis"],
+ ["RA-10","Threat Hunting"],
+ ["SA-1","Policy and Procedures"],
+ ["SA-2","Allocation of Resources"],
+ ["SA-3","System Development Life Cycle"],
+ ["SA-3(1)","Manage Preproduction Environment"],
+ ["SA-3(2)","Use of Live or Operational Data"],
+ ["SA-3(3)","Technology Refresh"],
+ ["SA-4","Acquisition Process"],
+ ["SA-4(1)","Functional Properties of Controls"],
+ ["SA-4(2)","Design and Implementation Information for Controls"],
+ ["SA-4(3)","Development Methods, Techniques, and Practices"],
+ ["SA-4(4)","Assignment of Components to Systems",1],
+ ["SA-4(5)","System, Component, and Service Configurations"],
+ ["SA-4(6)","Use of Information Assurance Products"],
+ ["SA-4(7)","NIAP-approved Protection Profiles "],
+ ["SA-4(8)","Continuous Monitoring Plan for Controls"],
+ ["SA-4(9)","Functions, Ports, Protocols, and Services in Use"],
+ ["SA-4(10)","Use of Approved PIV Products"],
+ ["SA-4(11)","System of Records"],
+ ["SA-4(12)","Data Ownership"],
+ ["SA-5","System Documentation"],
+ ["SA-5(1)","Functional Properties of Security Controls",1],
+ ["SA-5(2)","Security-relevant External System Interfaces",1],
+ ["SA-5(3)","High-level Design",1],
+ ["SA-5(4)","Low-level Design",1],
+ ["SA-5(5)","Source Code",1],
+ ["SA-6","Software Usage Restrictions",1],
+ ["SA-7","User-installed Software",1],
+ ["SA-8","Security and Privacy Engineering Principles"],
+ ["SA-8(1)","Clear Abstractions"],
+ ["SA-8(2)","Least Common Mechanism"],
+ ["SA-8(3)","Modularity and Layering"],
+ ["SA-8(4)","Partially Ordered Dependencies"],
+ ["SA-8(5)","Efficiently Mediated Access"],
+ ["SA-8(6)","Minimized Sharing"],
+ ["SA-8(7)","Reduced Complexity"],
+ ["SA-8(8)","Secure Evolvability"],
+ ["SA-8(9)","Trusted Components"],
+ ["SA-8(10)","Hierarchical Trust"],
+ ["SA-8(11)","Inverse Modification Threshold"],
+ ["SA-8(12)","Hierarchical Protection"],
+ ["SA-8(13)","Minimized Security Elements"],
+ ["SA-8(14)","Least Privilege"],
+ ["SA-8(15)","Predicate Permission"],
+ ["SA-8(16)","Self-reliant Trustworthiness"],
+ ["SA-8(17)","Secure Distributed Composition"],
+ ["SA-8(18)","Trusted Communications Channels"],
+ ["SA-8(19)","Continuous Protection"],
+ ["SA-8(20)","Secure Metadata Management"],
+ ["SA-8(21)","Self-analysis"],
+ ["SA-8(22)","Accountability and Traceability"],
+ ["SA-8(23)","Secure Defaults"],
+ ["SA-8(24)","Secure Failure and Recovery"],
+ ["SA-8(25)","Economic Security"],
+ ["SA-8(26)","Performance Security"],
+ ["SA-8(27)","Human Factored Security"],
+ ["SA-8(28)","Acceptable Security"],
+ ["SA-8(29)","Repeatable and Documented Procedures"],
+ ["SA-8(30)","Procedural Rigor"],
+ ["SA-8(31)","Secure System Modification"],
+ ["SA-8(32)","Sufficient Documentation"],
+ ["SA-8(33)","Minimization"],
+ ["SA-9","External System Services"],
+ ["SA-9(1)","Risk Assessments and Organizational Approvals"],
+ ["SA-9(2)","Identification of Functions, Ports, Protocols, and Services"],
+ ["SA-9(3)","Establish and Maintain Trust Relationship with Providers"],
+ ["SA-9(4)","Consistent Interests of Consumers and Providers"],
+ ["SA-9(5)","Processing, Storage, and Service Location"],
+ ["SA-9(6)","Organization-controlled Cryptographic Keys"],
+ ["SA-9(7)","Organization-controlled Integrity Checking"],
+ ["SA-9(8)","Processing and Storage Location — U.S. Jurisdiction"],
+ ["SA-10","Developer Configuration Management"],
+ ["SA-10(1)","Software and Firmware Integrity Verification"],
+ ["SA-10(2)","Alternative Configuration Management Processes"],
+ ["SA-10(3)","Hardware Integrity Verification"],
+ ["SA-10(4)","Trusted Generation"],
+ ["SA-10(5)","Mapping Integrity for Version Control"],
+ ["SA-10(6)","Trusted Distribution"],
+ ["SA-10(7)","Security and Privacy Representatives"],
+ ["SA-11","Developer Testing and Evaluation"],
+ ["SA-11(1)","Static Code Analysis"],
+ ["SA-11(2)","Threat Modeling and Vulnerability Analyses"],
+ ["SA-11(3)","Independent Verification of Assessment Plans and Evidence"],
+ ["SA-11(4)","Manual Code Reviews"],
+ ["SA-11(5)","Penetration Testing"],
+ ["SA-11(6)","Attack Surface Reviews"],
+ ["SA-11(7)","Verify Scope of Testing and Evaluation"],
+ ["SA-11(8)","Dynamic Code Analysis"],
+ ["SA-11(9)","Interactive Application Security Testing"],
+ ["SA-12","Supply Chain Protection",1],
+ ["SA-12(1)","Acquisition Strategies / Tools / Methods",1],
+ ["SA-12(2)","Supplier Reviews",1],
+ ["SA-12(3)","Trusted Shipping and Warehousing",1],
+ ["SA-12(4)","Diversity of Suppliers",1],
+ ["SA-12(5)","Limitation of Harm",1],
+ ["SA-12(6)","Minimizing Procurement Time",1],
+ ["SA-12(7)","Assessments Prior to Selection / Acceptance / Update",1],
+ ["SA-12(8)","Use of All-source Intelligence",1],
+ ["SA-12(9)","Operations Security",1],
+ ["SA-12(10)","Validate as Genuine and Not Altered",1],
+ ["SA-12(11)","Penetration Testing / Analysis of Elements, Processes, and Actors",1],
+ ["SA-12(12)","Inter-organizational Agreements",1],
+ ["SA-12(13)","Critical Information System Components",1],
+ ["SA-12(14)","Identity and Traceability",1],
+ ["SA-12(15)","Processes to Address Weaknesses or Deficiencies",1],
+ ["SA-13","Trustworthiness",1],
+ ["SA-14","Criticality Analysis",1],
+ ["SA-14(1)","Critical Components with No Viable Alternative Sourcing",1],
+ ["SA-15","Development Process, Standards, and Tools"],
+ ["SA-15(1)","Quality Metrics"],
+ ["SA-15(2)","Security and Privacy Tracking Tools"],
+ ["SA-15(3)","Criticality Analysis"],
+ ["SA-15(4)","Threat Modeling and Vulnerability Analysis",1],
+ ["SA-15(5)","Attack Surface Reduction"],
+ ["SA-15(6)","Continuous Improvement"],
+ ["SA-15(7)","Automated Vulnerability Analysis"],
+ ["SA-15(8)","Reuse of Threat and Vulnerability Information"],
+ ["SA-15(9)","Use of Live Data",1],
+ ["SA-15(10)","Incident Response Plan"],
+ ["SA-15(11)","Archive System or Component"],
+ ["SA-15(12)","Minimize Personally Identifiable Information"],
+ ["SA-15(13)","Logging Syntax"],
+ ["SA-16","Developer-provided Training"],
+ ["SA-17","Developer Security and Privacy Architecture and Design"],
+ ["SA-17(1)","Formal Policy Model"],
+ ["SA-17(2)","Security-relevant Components"],
+ ["SA-17(3)","Formal Correspondence"],
+ ["SA-17(4)","Informal Correspondence"],
+ ["SA-17(5)","Conceptually Simple Design"],
+ ["SA-17(6)","Structure for Testing"],
+ ["SA-17(7)","Structure for Least Privilege"],
+ ["SA-17(8)","Orchestration"],
+ ["SA-17(9)","Design Diversity"],
+ ["SA-18","Tamper Resistance and Detection",1],
+ ["SA-18(1)","Multiple Phases of System Development Life Cycle",1],
+ ["SA-18(2)","Inspection of Systems or Components",1],
+ ["SA-19","Component Authenticity",1],
+ ["SA-19(1)","Anti-counterfeit Training",1],
+ ["SA-19(2)","Configuration Control for Component Service and Repair",1],
+ ["SA-19(3)","Component Disposal",1],
+ ["SA-19(4)","Anti-counterfeit Scanning",1],
+ ["SA-20","Customized Development of Critical Components"],
+ ["SA-21","Developer Screening"],
+ ["SA-21(1)","Validation of Screening",1],
+ ["SA-22","Unsupported System Components"],
+ ["SA-22(1)","Alternative Sources for Continued Support",1],
+ ["SA-23","Specialization"],
+ ["SA-24","Design For Cyber Resiliency"],
+ ["SC-1","Policy and Procedures"],
+ ["SC-2","Separation of System and User Functionality"],
+ ["SC-2(1)","Interfaces for Non-privileged Users"],
+ ["SC-2(2)","Disassociability"],
+ ["SC-3","Security Function Isolation"],
+ ["SC-3(1)","Hardware Separation"],
+ ["SC-3(2)","Access and Flow Control Functions"],
+ ["SC-3(3)","Minimize Nonsecurity Functionality"],
+ ["SC-3(4)","Module Coupling and Cohesiveness"],
+ ["SC-3(5)","Layered Structures"],
+ ["SC-4","Information in Shared System Resources"],
+ ["SC-4(1)","Security Levels",1],
+ ["SC-4(2)","Multilevel or Periods Processing"],
+ ["SC-5","Denial-of-service Protection"],
+ ["SC-5(1)","Restrict Ability to Attack Other Systems"],
+ ["SC-5(2)","Capacity, Bandwidth, and Redundancy"],
+ ["SC-5(3)","Detection and Monitoring"],
+ ["SC-6","Resource Availability"],
+ ["SC-7","Boundary Protection"],
+ ["SC-7(1)","Physically Separated Subnetworks",1],
+ ["SC-7(2)","Public Access",1],
+ ["SC-7(3)","Access Points"],
+ ["SC-7(4)","External Telecommunications Services"],
+ ["SC-7(5)","Deny by Default — Allow by Exception"],
+ ["SC-7(6)","Response to Recognized Failures",1],
+ ["SC-7(7)","Split Tunneling for Remote Devices"],
+ ["SC-7(8)","Route Traffic to Authenticated Proxy Servers"],
+ ["SC-7(9)","Restrict Threatening Outgoing Communications Traffic"],
+ ["SC-7(10)","Prevent Exfiltration"],
+ ["SC-7(11)","Restrict Incoming Communications Traffic"],
+ ["SC-7(12)","Host-based Protection"],
+ ["SC-7(13)","Isolation of Security Tools, Mechanisms, and Support Components"],
+ ["SC-7(14)","Protect Against Unauthorized Physical Connections"],
+ ["SC-7(15)","Networked Privileged Accesses"],
+ ["SC-7(16)","Prevent Discovery of System Components"],
+ ["SC-7(17)","Automated Enforcement of Protocol Formats"],
+ ["SC-7(18)","Fail Secure"],
+ ["SC-7(19)","Block Communication from Non-organizationally Configured Hosts"],
+ ["SC-7(20)","Dynamic Isolation and Segregation"],
+ ["SC-7(21)","Isolation of System Components"],
+ ["SC-7(22)","Separate Subnets for Connecting to Different Security Domains"],
+ ["SC-7(23)","Disable Sender Feedback on Protocol Validation Failure"],
+ ["SC-7(24)","Personally Identifiable Information"],
+ ["SC-7(25)","Unclassified National Security System Connections"],
+ ["SC-7(26)","Classified National Security System Connections"],
+ ["SC-7(27)","Unclassified Non-national Security System Connections"],
+ ["SC-7(28)","Connections to Public Networks"],
+ ["SC-7(29)","Separate Subnets to Isolate Functions"],
+ ["SC-8","Transmission Confidentiality and Integrity"],
+ ["SC-8(1)","Cryptographic Protection"],
+ ["SC-8(2)","Pre- and Post-transmission Handling"],
+ ["SC-8(3)","Cryptographic Protection for Message Externals"],
+ ["SC-8(4)","Conceal or Randomize Communications"],
+ ["SC-8(5)","Protected Distribution System"],
+ ["SC-9","Transmission Confidentiality",1],
+ ["SC-10","Network Disconnect"],
+ ["SC-11","Trusted Path"],
+ ["SC-11(1)","Irrefutable Communications Path"],
+ ["SC-12","Cryptographic Key Establishment and Management"],
+ ["SC-12(1)","Availability"],
+ ["SC-12(2)","Symmetric Keys"],
+ ["SC-12(3)","Asymmetric Keys"],
+ ["SC-12(4)","PKI Certificates",1],
+ ["SC-12(5)","PKI Certificates / Hardware Tokens",1],
+ ["SC-12(6)","Physical Control of Keys"],
+ ["SC-13","Cryptographic Protection"],
+ ["SC-13(1)","FIPS-validated Cryptography",1],
+ ["SC-13(2)","NSA-approved Cryptography",1],
+ ["SC-13(3)","Individuals Without Formal Access Approvals",1],
+ ["SC-13(4)","Digital Signatures",1],
+ ["SC-14","Public Access Protections",1],
+ ["SC-15","Collaborative Computing Devices and Applications"],
+ ["SC-15(1)","Physical or Logical Disconnect"],
+ ["SC-15(2)","Blocking Inbound and Outbound Communications Traffic",1],
+ ["SC-15(3)","Disabling and Removal in Secure Work Areas"],
+ ["SC-15(4)","Explicitly Indicate Current Participants"],
+ ["SC-16","Transmission of Security and Privacy Attributes"],
+ ["SC-16(1)","Integrity Verification"],
+ ["SC-16(2)","Anti-spoofing Mechanisms"],
+ ["SC-16(3)","Cryptographic Binding"],
+ ["SC-17","Public Key Infrastructure Certificates"],
+ ["SC-18","Mobile Code"],
+ ["SC-18(1)","Identify Unacceptable Code and Take Corrective Actions"],
+ ["SC-18(2)","Acquisition, Development, and Use"],
+ ["SC-18(3)","Prevent Downloading and Execution"],
+ ["SC-18(4)","Prevent Automatic Execution"],
+ ["SC-18(5)","Allow Execution Only in Confined Environments"],
+ ["SC-19","Voice Over Internet Protocol",1],
+ ["SC-20","Secure Name/Address Resolution Service (Authoritative Source)"],
+ ["SC-20(1)","Child Subspaces",1],
+ ["SC-20(2)","Data Origin and Integrity"],
+ ["SC-21","Secure Name/Address Resolution Service (Recursive or Caching Resolver)"],
+ ["SC-21(1)","Data Origin and Integrity",1],
+ ["SC-22","Architecture and Provisioning for Name/Address Resolution Service"],
+ ["SC-23","Session Authenticity"],
+ ["SC-23(1)","Invalidate Session Identifiers at Logout"],
+ ["SC-23(2)","User-initiated Logouts and Message Displays",1],
+ ["SC-23(3)","Unique System-generated Session Identifiers"],
+ ["SC-23(4)","Unique Session Identifiers with Randomization",1],
+ ["SC-23(5)","Allowed Certificate Authorities"],
+ ["SC-24","Fail in Known State"],
+ ["SC-25","Thin Nodes"],
+ ["SC-26","Decoys"],
+ ["SC-26(1)","Detection of Malicious Code",1],
+ ["SC-27","Platform-independent Applications"],
+ ["SC-28","Protection of Information at Rest"],
+ ["SC-28(1)","Cryptographic Protection"],
+ ["SC-28(2)","Offline Storage"],
+ ["SC-28(3)","Cryptographic Keys"],
+ ["SC-29","Heterogeneity"],
+ ["SC-29(1)","Virtualization Techniques"],
+ ["SC-30","Concealment and Misdirection"],
+ ["SC-30(1)","Virtualization Techniques",1],
+ ["SC-30(2)","Randomness"],
+ ["SC-30(3)","Change Processing and Storage Locations"],
+ ["SC-30(4)","Misleading Information"],
+ ["SC-30(5)","Concealment of System Components"],
+ ["SC-31","Covert Channel Analysis"],
+ ["SC-31(1)","Test Covert Channels for Exploitability"],
+ ["SC-31(2)","Maximum Bandwidth"],
+ ["SC-31(3)","Measure Bandwidth in Operational Environments"],
+ ["SC-32","System Partitioning"],
+ ["SC-32(1)","Separate Physical Domains for Privileged Functions"],
+ ["SC-33","Transmission Preparation Integrity",1],
+ ["SC-34","Non-modifiable Executable Programs"],
+ ["SC-34(1)","No Writable Storage"],
+ ["SC-34(2)","Integrity Protection on Read-only Media"],
+ ["SC-34(3)","Hardware-based Protection",1],
+ ["SC-35","External Malicious Code Identification"],
+ ["SC-36","Distributed Processing and Storage"],
+ ["SC-36(1)","Polling Techniques"],
+ ["SC-36(2)","Synchronization"],
+ ["SC-37","Out-of-band Channels"],
+ ["SC-37(1)","Ensure Delivery and Transmission"],
+ ["SC-38","Operations Security"],
+ ["SC-39","Process Isolation"],
+ ["SC-39(1)","Hardware Separation"],
+ ["SC-39(2)","Separate Execution Domain Per Thread"],
+ ["SC-40","Wireless Link Protection"],
+ ["SC-40(1)","Electromagnetic Interference"],
+ ["SC-40(2)","Reduce Detection Potential"],
+ ["SC-40(3)","Imitative or Manipulative Communications Deception"],
+ ["SC-40(4)","Signal Parameter Identification"],
+ ["SC-41","Port and I/O Device Access"],
+ ["SC-42","Sensor Capability and Data"],
+ ["SC-42(1)","Reporting to Authorized Individuals or Roles"],
+ ["SC-42(2)","Authorized Use"],
+ ["SC-42(3)","Prohibit Use of Devices",1],
+ ["SC-42(4)","Notice of Collection"],
+ ["SC-42(5)","Collection Minimization"],
+ ["SC-43","Usage Restrictions"],
+ ["SC-44","Detonation Chambers"],
+ ["SC-45","System Time Synchronization"],
+ ["SC-45(1)","Synchronization with Authoritative Time Source"],
+ ["SC-45(2)","Secondary Authoritative Time Source"],
+ ["SC-46","Cross Domain Policy Enforcement"],
+ ["SC-47","Alternate Communications Paths"],
+ ["SC-48","Sensor Relocation"],
+ ["SC-48(1)","Dynamic Relocation of Sensors or Monitoring Capabilities"],
+ ["SC-49","Hardware-enforced Separation and Policy Enforcement"],
+ ["SC-50","Software-enforced Separation and Policy Enforcement"],
+ ["SC-51","Hardware-based Protection"],
+ ["SI-1","Policy and Procedures"],
+ ["SI-2","Flaw Remediation"],
+ ["SI-2(1)","Central Management",1],
+ ["SI-2(2)","Automated Flaw Remediation Status"],
+ ["SI-2(3)","Time to Remediate Flaws and Benchmarks for Corrective Actions"],
+ ["SI-2(4)","Automated Patch Management Tools"],
+ ["SI-2(5)","Automatic Software and Firmware Updates"],
+ ["SI-2(6)","Removal of Previous Versions of Software and Firmware"],
+ ["SI-2(7)","Root Cause Analysis"],
+ ["SI-3","Malicious Code Protection"],
+ ["SI-3(1)","Central Management",1],
+ ["SI-3(2)","Automatic Updates",1],
+ ["SI-3(3)","Non-privileged Users",1],
+ ["SI-3(4)","Updates Only by Privileged Users"],
+ ["SI-3(5)","Portable Storage Devices",1],
+ ["SI-3(6)","Testing and Verification"],
+ ["SI-3(7)","Nonsignature-based Detection",1],
+ ["SI-3(8)","Detect Unauthorized Commands"],
+ ["SI-3(9)","Authenticate Remote Commands",1],
+ ["SI-3(10)","Malicious Code Analysis"],
+ ["SI-4","System Monitoring"],
+ ["SI-4(1)","System-wide Intrusion Detection System"],
+ ["SI-4(2)","Automated Tools and Mechanisms for Real-time Analysis"],
+ ["SI-4(3)","Automated Tool and Mechanism Integration"],
+ ["SI-4(4)","Inbound and Outbound Communications Traffic"],
+ ["SI-4(5)","System-generated Alerts"],
+ ["SI-4(6)","Restrict Non-privileged Users",1],
+ ["SI-4(7)","Automated Response to Suspicious Events"],
+ ["SI-4(8)","Protection of Monitoring Information",1],
+ ["SI-4(9)","Testing of Monitoring Tools and Mechanisms"],
+ ["SI-4(10)","Visibility of Encrypted Communications"],
+ ["SI-4(11)","Analyze Communications Traffic Anomalies"],
+ ["SI-4(12)","Automated Organization-generated Alerts"],
+ ["SI-4(13)","Analyze Traffic and Event Patterns"],
+ ["SI-4(14)","Wireless Intrusion Detection"],
+ ["SI-4(15)","Wireless to Wireline Communications"],
+ ["SI-4(16)","Correlate Monitoring Information"],
+ ["SI-4(17)","Integrated Situational Awareness"],
+ ["SI-4(18)","Analyze Traffic and Covert Exfiltration"],
+ ["SI-4(19)","Risk for Individuals"],
+ ["SI-4(20)","Privileged Users"],
+ ["SI-4(21)","Probationary Periods"],
+ ["SI-4(22)","Unauthorized Network Services"],
+ ["SI-4(23)","Host-based Devices"],
+ ["SI-4(24)","Indicators of Compromise"],
+ ["SI-4(25)","Optimize Network Traffic Analysis"],
+ ["SI-5","Security Alerts, Advisories, and Directives"],
+ ["SI-5(1)","Automated Alerts and Advisories"],
+ ["SI-6","Security and Privacy Function Verification"],
+ ["SI-6(1)","Notification of Failed Security Tests",1],
+ ["SI-6(2)","Automation Support for Distributed Testing"],
+ ["SI-6(3)","Report Verification Results"],
+ ["SI-7","Software, Firmware, and Information Integrity"],
+ ["SI-7(1)","Integrity Checks"],
+ ["SI-7(2)","Automated Notifications of Integrity Violations"],
+ ["SI-7(3)","Centrally Managed Integrity Tools"],
+ ["SI-7(4)","Tamper-evident Packaging",1],
+ ["SI-7(5)","Automated Response to Integrity Violations"],
+ ["SI-7(6)","Cryptographic Protection"],
+ ["SI-7(7)","Integration of Detection and Response"],
+ ["SI-7(8)","Auditing Capability for Significant Events"],
+ ["SI-7(9)","Verify Boot Process"],
+ ["SI-7(10)","Protection of Boot Firmware"],
+ ["SI-7(11)","Confined Environments with Limited Privileges",1],
+ ["SI-7(12)","Integrity Verification"],
+ ["SI-7(13)","Code Execution in Protected Environments",1],
+ ["SI-7(14)","Binary or Machine Executable Code",1],
+ ["SI-7(15)","Code Authentication"],
+ ["SI-7(16)","Time Limit on Process Execution Without Supervision"],
+ ["SI-7(17)","Runtime Application Self-protection"],
+ ["SI-8","Spam Protection"],
+ ["SI-8(1)","Central Management",1],
+ ["SI-8(2)","Automatic Updates"],
+ ["SI-8(3)","Continuous Learning Capability"],
+ ["SI-9","Information Input Restrictions",1],
+ ["SI-10","Information Input Validation"],
+ ["SI-10(1)","Manual Override Capability"],
+ ["SI-10(2)","Review and Resolve Errors"],
+ ["SI-10(3)","Predictable Behavior"],
+ ["SI-10(4)","Timing Interactions"],
+ ["SI-10(5)","Restrict Inputs to Trusted Sources and Approved Formats"],
+ ["SI-10(6)","Injection Prevention"],
+ ["SI-11","Error Handling"],
+ ["SI-12","Information Management and Retention"],
+ ["SI-12(1)","Limit Personally Identifiable Information Elements"],
+ ["SI-12(2)","Minimize Personally Identifiable Information in Testing, Training, and Research"],
+ ["SI-12(3)","Information Disposal"],
+ ["SI-13","Predictable Failure Prevention"],
+ ["SI-13(1)","Transferring Component Responsibilities"],
+ ["SI-13(2)","Time Limit on Process Execution Without Supervision",1],
+ ["SI-13(3)","Manual Transfer Between Components"],
+ ["SI-13(4)","Standby Component Installation and Notification"],
+ ["SI-13(5)","Failover Capability"],
+ ["SI-14","Non-persistence"],
+ ["SI-14(1)","Refresh from Trusted Sources"],
+ ["SI-14(2)","Non-persistent Information"],
+ ["SI-14(3)","Non-persistent Connectivity"],
+ ["SI-15","Information Output Filtering"],
+ ["SI-16","Memory Protection"],
+ ["SI-17","Fail-safe Procedures"],
+ ["SI-18","Personally Identifiable Information Quality Operations"],
+ ["SI-18(1)","Automation Support"],
+ ["SI-18(2)","Data Tags"],
+ ["SI-18(3)","Collection"],
+ ["SI-18(4)","Individual Requests"],
+ ["SI-18(5)","Notice of Correction or Deletion"],
+ ["SI-19","De-identification"],
+ ["SI-19(1)","Collection"],
+ ["SI-19(2)","Archiving"],
+ ["SI-19(3)","Release"],
+ ["SI-19(4)","Removal, Masking, Encryption, Hashing, or Replacement of Direct Identifiers"],
+ ["SI-19(5)","Statistical Disclosure Control"],
+ ["SI-19(6)","Differential Privacy"],
+ ["SI-19(7)","Validated Algorithms and Software"],
+ ["SI-19(8)","Motivated Intruder"],
+ ["SI-20","Tainting"],
+ ["SI-21","Information Refresh"],
+ ["SI-22","Information Diversity"],
+ ["SI-23","Information Fragmentation"],
+ ["SR-1","Policy and Procedures"],
+ ["SR-2","Supply Chain Risk Management Plan"],
+ ["SR-2(1)","Establish SCRM Team"],
+ ["SR-3","Supply Chain Controls and Processes"],
+ ["SR-3(1)","Diverse Supply Base"],
+ ["SR-3(2)","Limitation of Harm"],
+ ["SR-3(3)","Sub-tier Flow Down"],
+ ["SR-4","Provenance"],
+ ["SR-4(1)","Identity"],
+ ["SR-4(2)","Track and Trace"],
+ ["SR-4(3)","Validate as Genuine and Not Altered"],
+ ["SR-4(4)","Supply Chain Integrity — Pedigree"],
+ ["SR-5","Acquisition Strategies, Tools, and Methods"],
+ ["SR-5(1)","Adequate Supply"],
+ ["SR-5(2)","Assessments Prior to Selection, Acceptance, Modification, or Update"],
+ ["SR-6","Supplier Assessments and Reviews"],
+ ["SR-6(1)","Testing and Analysis"],
+ ["SR-7","Supply Chain Operations Security"],
+ ["SR-8","Notification Agreements"],
+ ["SR-9","Tamper Resistance and Detection"],
+ ["SR-9(1)","Multiple Stages of System Development Life Cycle"],
+ ["SR-10","Inspection of Systems or Components"],
+ ["SR-11","Component Authenticity"],
+ ["SR-11(1)","Anti-counterfeit Training"],
+ ["SR-11(2)","Configuration Control for Component Service and Repair"],
+ ["SR-11(3)","Anti-counterfeit Scanning"],
+ ["SR-12","Component Disposal"]
+];
+const nistSpanish=[
+ ['AC-2','Gestión de cuentas','Identidad'],['AC-3','Aplicación de controles de acceso','Identidad'],
+ ['AC-5','Separación de funciones','Identidad'],['AC-6','Mínimo privilegio','Identidad'],
+ ['AC-17','Acceso remoto','Identidad'],['IA-2','Identificación y autenticación de usuarios de la organización','Identidad'],
+ ['IA-2(1)','Autenticación multifactor para cuentas privilegiadas','Identidad'],
+ ['IA-2(2)','Autenticación multifactor para cuentas no privilegiadas','Identidad'],['IA-5','Gestión de autenticadores','Identidad'],
+ ['AU-2','Registro de eventos'],['AU-3','Contenido de los registros de auditoría'],
+ ['AU-6','Revisión, análisis e informes de auditoría'],['AU-9','Protección de la información de auditoría'],
+ ['AU-11','Retención de registros de auditoría'],['AU-12','Generación de registros de auditoría'],
+ ['CA-7','Monitoreo continuo'],['CM-2','Configuración base'],['CM-6','Parámetros de configuración'],['CM-7','Funcionalidad mínima'],
+ ['CP-2','Plan de contingencia'],['CP-4','Pruebas del plan de contingencia'],['CP-9','Respaldo del sistema'],
+ ['CP-10','Recuperación y reconstitución del sistema'],['IR-4','Gestión de incidentes'],
+ ['SC-7','Protección de límites de red','Red'],['SC-8','Confidencialidad e integridad de la transmisión','Red'],
+ ['SC-12','Establecimiento y gestión de claves criptográficas'],['SC-13','Protección criptográfica'],
+ ['SC-28','Protección de información en reposo'],['SI-2','Corrección de fallas'],['SI-4','Monitoreo del sistema'],
+ ['SI-7','Integridad de software, firmware e información'],['SI-10','Validación de entradas de información','Aplicación']
+];
+const nistTranslations=new Map(nistSpanish.map(([code,title,layer])=>[code,{title,layer}]));
+const normalizeCatalogText=value=>String(value??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function normalizeNistCode(value){
+ const match=String(value??'').trim().toUpperCase().match(/^([A-Z]{2})[ -]?0*(\d+)(?:\s*\(0*(\d+)\))?$/);
+ return match?match[1]+'-'+match[2]+(match[3]?'('+match[3]+')':''):'';
+}
+const nistByCode=new Map(nistEntries.map(([code,title,withdrawn])=>{
+ const family=code.split('-')[0];
+ const spanish=nistTranslations.get(code);
+ return [code,{code,title,family,withdrawn:Boolean(withdrawn),translation:spanish?.title,layer:spanish?.layer,
+  search:normalizeCatalogText([code,title,spanish?.title,nistFamilies[family]].join(' '))}];
+}));
+function catalogPicker(){
+ return '<div class="field full catalog-field"><div class="catalog-filters">'+
+  '<div class="field"><label for="control-search">Buscar por código o nombre</label><input type="search" id="control-search" placeholder="Ej. AC-6, auditoría o encryption" autocomplete="off"></div>'+
+  '<div class="field"><label for="control-family">Familia NIST</label><select id="control-family"><option value="">Todas las familias</option>'+
+  Object.entries(nistFamilies).map(([code,title])=>'<option value="'+code+'">'+code+' · '+safe(title)+'</option>').join('')+'</select></div></div>'+
+  '<label class="catalog-checkbox" for="control-withdrawn"><input type="checkbox" id="control-withdrawn"> Incluir controles retirados</label>'+
+  '<label for="control-catalog">Elegir control del catálogo NIST</label><select id="control-catalog"></select>'+
+  '<small id="control-results" role="status" aria-live="polite"></small>'+
+  '<small><a href="https://github.com/usnistgov/oscal-content/tree/v1.5.0/src/nist.gov/SP800-53/rev5" target="_blank" rel="noopener noreferrer">Fuente NIST SP 800-53 Rev. 5 · versión '+nistVersion+'</a></small></div>';
+}
+function renderCatalogOptions(form){
+ const rawQuery=form.querySelector('#control-search').value.trim();
+ const query=normalizeCatalogText(rawQuery);
+ const queryCode=normalizeNistCode(rawQuery);
+ const family=form.querySelector('#control-family').value;
+ const includeWithdrawn=form.querySelector('#control-withdrawn').checked;
+ const chosen=normalizeNistCode(form.elements.code.value);
+ const original=normalizeNistCode(project.controls.find(control=>control.id===form.dataset.id)?.code);
+ const used=new Set(project.controls.filter(control=>control.id!==form.dataset.id).map(control=>normalizeNistCode(control.code)));
+ const results=[...nistByCode.values()].filter(entry=>
+  (!family||entry.family===family)&&(!entry.withdrawn||includeWithdrawn||entry.code===original)&&
+  (!query||entry.search.includes(query)||(queryCode&&entry.code.startsWith(queryCode))));
+ const select=form.querySelector('#control-catalog');
+ select.innerHTML='<option value="">'+(results.length?'Selecciona un control':'Sin resultados para esta búsqueda')+'</option>'+
+  results.map(entry=>'<option value="'+entry.code+'"'+(entry.code===chosen&&!used.has(entry.code)?' selected':'')+
+   (used.has(entry.code)?' disabled':'')+'>'+safe(entry.code+' · '+(entry.translation?entry.translation+' / ':'')+entry.title+
+   (entry.withdrawn?' · Retirado':'')+(used.has(entry.code)?' · Registrado':''))+'</option>').join('')+
+  '<option value="custom"'+(form.elements.code.value&&!nistByCode.has(chosen)?' selected':'')+'>Otro control (ingreso manual)</option>';
+ form.querySelector('#control-results').textContent=results.length.toLocaleString('es-CL')+
+  (results.length===1?' resultado':' resultados')+' · '+nistEntries.length.toLocaleString('es-CL')+' entradas en el catálogo';
+}
+document.addEventListener('input',event=>{
+ if(event.target.id==='control-search') renderCatalogOptions(event.target.form);
+});
+document.addEventListener('keydown',event=>{
+ if(event.target.id==='control-search'&&event.key==='Enter'){
+  event.preventDefault();
+  event.target.form.querySelector('#control-catalog').focus();
+ }
+});
+const mapTypes={
+ internet:['Internet','WAN','#296d9d'],vpc:['VPC','VPC','#5845a0'],public:['Subred pública','PUB','#297a63'],
+ private:['Subred privada','PRV','#5845a0'],gateway:['Internet Gateway','IGW','#704db1'],nat:['NAT Gateway','NAT','#704db1'],
+ route:['Tabla de rutas','RT','#297a63'],security:['Security Group','SG','#a5513c'],ec2:['Instancia EC2','EC2','#a25216'],
+ database:['Base de datos','BD','#6751a3'],balancer:['Balanceador','LB','#296d9d'],storage:['Almacenamiento','VOL','#297a63']
+};
+const emptyMap=()=>({nodes:[],links:[],zones:false});
+let mapSelected='', mapConnecting=false, mapAnimation=true, mapDrag=null, skipMapClick=0, suppressClickElement=null;
+const mapState=()=>project.topology||emptyMap();
+const mapWidth=980, mapHeight=566;
+const clamp=(val,min,max)=>Math.min(max,Math.max(min,val));
+const mapPoint=(x,y)=>({x:Math.round(clamp(x,82,mapWidth-82)),y:Math.round(clamp(y,42,mapHeight-42))});
+const shortened=(value,size)=>value.length>size?value.slice(0,size-1)+'…':value;
+function templateMap(){
+ const nn=project.meta.nn||'NN';
+ const nodes=[
+  ['internet','Internet','Tráfico público',111,159],
+  ['gateway','IGW-'+nn,'Adjunto a la VPC',319,159],
+  ['ec2','web-'+nn,'EC2 · Aplicación web',557,320],
+  ['database','bd-'+nn,'EC2 · Base de datos',821,320],
+  ['route','Rutas públicas','0.0.0.0/0 → IGW',319,320],
+  ['route','Rutas privadas','Ruta local',821,148],
+  ['security','sg-web-'+nn,'HTTP/HTTPS · SSH admin',557,453],
+  ['security','sg-bd-'+nn,'BD y SSH desde web',821,453]
+ ].map(([type,name,detail,x,y])=>({id:id(),type,name,detail,x,y}));
+ const links=[[0,1,'Internet'],[1,4,'Ruta pública'],[4,2,''],[2,3,'Puerto BD'],[2,6,''],[5,3,'Asociación'],[3,7,'']].map(([from,to,label])=>({id:id(),from:nodes[from].id,to:nodes[to].id,label}));
+ return {nodes,links,zones:true};
+}
+function checkedMap(value){
+ if(value===undefined) return emptyMap();
+ if(!value||!Array.isArray(value.nodes)||!Array.isArray(value.links)||typeof value.zones!=='boolean') throw new Error('El JSON contiene una topología inválida.');
+ const ids=new Set();
+ function recordID(entry){
+  if(!entry||typeof entry.id!=='string'||!entry.id||ids.has(entry.id)) throw new Error('La topología tiene identificadores inválidos o repetidos.');
+  ids.add(entry.id);
+ }
+ const nodes=value.nodes.map(node=>{
+  recordID(node);
+  if(!Object.hasOwn(mapTypes,node.type)||typeof node.name!=='string'||!node.name.trim()||node.name.length>80||
+   typeof node.detail!=='string'||node.detail.length>120||!Number.isFinite(node.x)||!Number.isFinite(node.y)||
+   node.x<82||node.x>mapWidth-82||node.y<42||node.y>mapHeight-42) throw new Error('El JSON contiene un componente de red inválido.');
+  return {id:node.id,type:node.type,name:node.name,detail:node.detail,x:node.x,y:node.y};
+ });
+ const nodeIDs=new Set(ids);
+ const pairs=new Set();
+ const links=value.links.map(link=>{
+  recordID(link);
+  const pair=JSON.stringify([link.from,link.to]);
+  if(!nodeIDs.has(link.from)||!nodeIDs.has(link.to)||link.from===link.to||pairs.has(pair)||
+   typeof link.label!=='string'||link.label.length>60) throw new Error('El JSON contiene una conexión inválida.');
+  pairs.add(pair);
+  return {id:link.id,from:link.from,to:link.to,label:link.label};
+ });
+ return {nodes,links,zones:value.zones};
+}
+function mapLine(from,to){
+ const dx=to.x-from.x, dy=to.y-from.y;
+ if(Math.abs(dx)<1&&Math.abs(dy)<1) return null;
+ const edge=(x,y)=>1/Math.max(Math.abs(x)/73,Math.abs(y)/30);
+ const scale=edge(dx,dy);
+ const a={x:from.x+dx*scale,y:from.y+dy*scale};
+ const b={x:to.x-dx*scale,y:to.y-dy*scale};
+ if((b.x-a.x)*dx+(b.y-a.y)*dy<=0) return null;
+ const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+ const horizontal=Math.abs(dx)>=Math.abs(dy);
+ const path=horizontal?'M '+a.x+' '+a.y+' C '+cx+' '+a.y+' '+cx+' '+b.y+' '+b.x+' '+b.y:
+  'M '+a.x+' '+a.y+' C '+a.x+' '+cy+' '+b.x+' '+cy+' '+b.x+' '+b.y;
+ return {path,cx,cy};
+}
+function mapLinks(topology,prefix,animated){
+ const nodes=new Map(topology.nodes.map(node=>[node.id,node]));
+ return topology.links.map(link=>{
+  const line=mapLine(nodes.get(link.from),nodes.get(link.to));
+  if(!line) return '';
+  const label=shortened(link.label,26);
+  return '<g><title>'+safe(link.label||nodes.get(link.from).name+' a '+nodes.get(link.to).name)+'</title><path class="map-wire" d="'+line.path+'" marker-end="url(#'+prefix+'-arrow)"/>'+
+   (animated?'<path class="map-flow" d="'+line.path+'" aria-hidden="true"/>':'')+
+   (label?'<text class="map-label" x="'+line.cx+'" y="'+(line.cy-8)+'" text-anchor="middle">'+safe(label)+'</text>':'')+'</g>';
+ }).join('');
+}
+function mapNode(node,editor){
+ const [type,icon,color]=mapTypes[node.type];
+ const selected=editor&&node.id===mapSelected;
+ return '<g transform="translate('+node.x+','+node.y+')"'+(editor?' class="map-node'+(selected?' selected':'')+'" role="button" tabindex="0" aria-pressed="'+selected+'" aria-label="'+safe(node.name+', '+type)+'" data-map-node="'+safe(node.id)+'"':'')+'>'+
+ '<title>'+safe(type+' · '+node.name+(node.detail?' · '+node.detail:''))+'</title><rect class="map-node-frame" x="-73" y="-29" width="146" height="58" rx="10" fill="#fff" stroke="#9db4bf"/>'+
+ '<rect x="-65" y="-17" width="33" height="34" rx="8" fill="'+color+'"/><text x="-48.5" y="4" text-anchor="middle" class="map-icon">'+icon+'</text>'+
+ '<text x="-26" y="-3" class="map-name">'+safe(shortened(node.name,15))+'</text><text x="-26" y="14" class="map-detail">'+safe(shortened(node.detail||type,18))+'</text></g>';
+}
+function mapSVG(topology,prefix,editor=false){
+ const template=topology.zones;
+ const nn=safe(project.meta.nn||'NN');
+ const octet=project.meta.nn?Number(project.meta.nn):'NN';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+mapWidth+' '+mapHeight+'" class="topology-svg" role="'+(editor?'group" id="topology-canvas':'img')+'" aria-label="Mapa de infraestructura cloud"><title>Topología de infraestructura cloud</title>'+
+ '<style>.topology-svg{display:block;width:100%;height:auto;font-family:system-ui,sans-serif}.map-wire{fill:none;stroke:#466e75;stroke-width:2;stroke-linecap:round}.map-flow{fill:none;stroke:#53c991;stroke-width:3;stroke-dasharray:5 12;animation:cloudflow 1s linear infinite;pointer-events:none}@keyframes cloudflow{to{stroke-dashoffset:-34}}@media(prefers-reduced-motion:reduce){.map-flow{animation:none}}.map-node{cursor:grab;touch-action:none;outline:none}.map-node:active{cursor:grabbing}.map-node:hover .map-node-frame,.map-node:focus .map-node-frame,.map-node.selected .map-node-frame{stroke:#0a7355;stroke-width:2.5}.map-icon{fill:white;font-size:10px;font-weight:800}.map-name{fill:#142a3a;font-size:12px;font-weight:750}.map-detail{fill:#425866;font-size:9px}.map-label{fill:#28504c;stroke:#f7fbfb;stroke-width:4;paint-order:stroke;font-size:11px;font-weight:700}.map-zone{fill:#264952;font-size:13px;font-weight:760}.map-vpc{fill:#193c46;font-size:15px;font-weight:800}</style>'+
+ '<defs><pattern id="'+prefix+'-grid" width="20" height="20" patternUnits="userSpaceOnUse"><circle class="map-grid-dot" cx="2" cy="2" r="1" fill="#cbdcde"/></pattern>'+
+ '<marker id="'+prefix+'-arrow" viewBox="0 0 9 8" refX="8" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path class="map-arrow" d="M0 0 9 4 0 8Z" fill="#466e75"/></marker></defs>'+
+ '<rect class="map-surface" width="980" height="566" rx="12" fill="#f6fafb"/><rect width="980" height="566" rx="12" fill="url(#'+prefix+'-grid)"/>'+
+ (template?'<rect class="map-vpc-area" x="219" y="40" width="732" height="504" rx="17" fill="#edf5f6" fill-opacity=".8" stroke="#7391a4" stroke-dasharray="7 5"/><text x="239" y="69" class="map-vpc">VPC-'+nn+' · 10.'+octet+'.0.0/16</text>'+
+ '<rect class="map-public-area" x="239" y="210" width="411" height="274" rx="13" fill="#e2f5ec" stroke="#79b9a0"/><text x="255" y="260" class="map-zone">Subred pública · 10.'+octet+'.1.0/24</text>'+
+ '<rect class="map-private-area" x="670" y="210" width="259" height="312" rx="13" fill="#eeeafb" stroke="#aa9bd4"/><text x="686" y="260" class="map-zone">Subred privada · 10.'+octet+'.2.0/24</text>':'')+
+ '<g '+(editor?'id="topology-wires"':'')+'>'+mapLinks(topology,prefix,editor&&mapAnimation)+'</g>'+
+ topology.nodes.map(node=>mapNode(node,editor)).join('')+'</svg>';
+}
+function mapInspector(){
+ const {nodes,links}=mapState();
+ const node=nodes.find(item=>item.id===mapSelected);
+ if(!node) return '<p class="muted">Selecciona un componente para editar su nombre y sus conexiones.</p>';
+ return '<form id="map-node-form"><div class="forms"><div class="field"><label for="map-name">Nombre del componente</label><input id="map-name" name="name" maxlength="80" required value="'+safe(node.name)+'"></div>'+
+ '<div class="field"><label for="map-detail">Detalle (CIDR, puerto o función)</label><input id="map-detail" name="detail" maxlength="120" value="'+safe(node.detail)+'"></div></div>'+
+ '<div class="actions form-actions"><button class="btn primary small">Guardar componente</button><button type="button" class="btn small danger" data-map-action="remove">Eliminar componente</button></div></form>'+
+ '<div class="map-link-list">'+links.filter(link=>link.from===node.id||link.to===node.id).map((link,index)=>{
+  const from=nodes.find(item=>item.id===link.from).name, to=nodes.find(item=>item.id===link.to).name;
+  return '<form class="map-link-form" data-map-link="'+safe(link.id)+'"><div class="field"><label for="map-link-'+index+'">'+safe(from+' → '+to)+'</label><input id="map-link-'+index+'" name="label" maxlength="60" placeholder="Etiqueta de la conexión" value="'+safe(link.label)+'"></div>'+
+  '<button class="btn small">Guardar etiqueta</button><button type="button" class="btn small danger" data-map-action="unlink" data-id="'+safe(link.id)+'">Quitar conexión</button></form>';
+ }).join('')+'</div>';
+}
+function mapView(){
+ const topology=mapState();
+ return header('Mapa de infraestructura','Arrastra componentes al lienzo, conéctalos y organiza tu arquitectura cloud.')+
+ '<section class="card map-card"><div class="map-toolbar split"><div class="actions"><button class="btn primary" data-map-action="connect" aria-pressed="'+mapConnecting+'">'+(mapConnecting?'Cancelar conexión':'Conectar componentes')+'</button>'+
+ '<button class="btn" data-map-action="template">Cargar plantilla AWS</button><button class="btn" data-map-action="download" '+(!topology.nodes.length?'disabled':'')+'>Descargar SVG</button></div>'+
+ '<label class="map-option"><input type="checkbox" id="topology-animation" '+(mapAnimation?'checked':'')+'> Animar conexiones</label></div>'+
+ '<div class="map-workspace"><div class="map-palette" aria-label="Componentes disponibles"><h2>Componentes</h2>'+Object.entries(mapTypes).map(([type,[title,icon,color]])=>
+ '<button class="map-tool" draggable="true" data-map-type="'+type+'"><span style="--type-color:'+color+'">'+icon+'</span>'+title+'</button>').join('')+'</div>'+
+ '<div class="map-stage"><div id="map-status" class="map-status" role="status">'+(mapConnecting?(mapSelected?'Selecciona el destino de la conexión.':'Selecciona el origen de la conexión.'):(topology.nodes.length?'Mueve los componentes o selecciónalos para editar.':'Arrastra un componente o selecciónalo en la lista.'))+'</div>'+
+ '<div class="map-scroll">'+mapSVG(topology,'editor',true)+'</div><div class="map-summary">'+topology.nodes.length+' componentes · '+topology.links.length+' conexiones</div></div></div></section>'+
+ '<section class="card"><h2>Detalles del mapa</h2><div id="map-inspector">'+mapInspector()+'</div></section>';
+}
+function mapReport(prefix){
+ const topology=mapState();
+ if(!topology.nodes.length) return '';
+ return sub('Mapa de infraestructura','<figure class="map-report">'+mapSVG(topology,prefix)+'</figure>'+
+  table(['Componente','Tipo','Detalle'],topology.nodes.map(node=>[node.name,mapTypes[node.type][0],node.detail])));
+}
+function redrawMap(focusID){
+ if(current!=='topology') return;
+ const scroller=document.querySelector('.map-scroll');
+ const scrollLeft=scroller?.scrollLeft||0;
+ $('main').innerHTML=mapView();
+ document.querySelector('.map-scroll').scrollLeft=scrollLeft;
+ if(focusID) [...document.querySelectorAll('[data-map-node]')].find(node=>node.dataset.mapNode===focusID)?.focus({preventScroll:true});
+}
+function saveMap(topology,selected=mapSelected,focusID=''){
+ return perform(async()=>{
+  try{
+   await commit({...project,topology});
+   mapSelected=selected;
+  }finally{redrawMap(focusID);}
+ });
+}
+function newMapNode(type,point){
+ const topology=mapState();
+ if(!Object.hasOwn(mapTypes,type)) return;
+ const slot=topology.nodes.length%24;
+ const where=point||mapPoint(140+slot%5*174,112+Math.floor(slot/5)*90);
+ const node={id:id(),type,name:mapTypes[type][0],detail:'',...where};
+ return saveMap({...topology,nodes:[...topology.nodes,node]},node.id,node.id);
+}
+function selectMapNode(nodeID){
+ const topology=mapState();
+ if(mapConnecting&&mapSelected&&mapSelected!==nodeID){
+  if(topology.links.some(link=>link.from===mapSelected&&link.to===nodeID)){
+   notify('Ya hay una conexión en esa dirección.');
+   return;
+  }
+  const link={id:id(),from:mapSelected,to:nodeID,label:''};
+  mapConnecting=false;
+  return saveMap({...topology,links:[...topology.links,link]},mapSelected,mapSelected);
+ }
+ mapSelected=nodeID;
+ redrawMap(nodeID);
+}
+function eventMapPoint(svg,event){
+ const point=svg.createSVGPoint();
+ point.x=event.clientX;point.y=event.clientY;
+ return point.matrixTransform(svg.getScreenCTM().inverse());
+}
+function handleMapClick(button){
+ const action=button.dataset.mapAction;
+ const topology=mapState();
+ if(button.dataset.mapType){
+  newMapNode(button.dataset.mapType);
+ }else if(action==='template'){
+  if(topology.nodes.length&&!confirm('La plantilla sustituirá el mapa actual. ¿Continuar?')) return;
+  mapConnecting=false;
+  saveMap(templateMap(),'');
+ }else if(action==='connect'){
+  mapConnecting=!mapConnecting;
+  redrawMap();
+  document.querySelector('[data-map-action="connect"]')?.focus();
+ }else if(action==='remove'){
+  if(!mapSelected||!confirm('¿Eliminar este componente del mapa y sus conexiones?')) return;
+  mapConnecting=false;
+  saveMap({...topology,nodes:topology.nodes.filter(node=>node.id!==mapSelected),
+   links:topology.links.filter(link=>link.from!==mapSelected&&link.to!==mapSelected)},'');
+ }else if(action==='unlink'){
+  saveMap({...topology,links:topology.links.filter(link=>link.id!==button.dataset.id)});
+ }else if(action==='download'){
+  downloadBlob(mapSVG(topology,'archivo'),'image/svg+xml;charset=utf-8','topologia-'+(project.meta.nn||'NN')+'.svg');
+ }
+}
+document.addEventListener('click',event=>{
+ const node=event.target.closest('[data-map-node]');
+ if(node&&current==='topology'&&!saving){
+  if(suppressClickElement===node&&performance.now()<skipMapClick) return;
+  selectMapNode(node.dataset.mapNode);
+ }
+});
+document.addEventListener('change',event=>{
+ if(event.target.id==='control-catalog'){
+  const form=event.target.form;
+  const entry=nistByCode.get(event.target.value);
+  if(entry){
+   form.elements.code.value=entry.code;
+   form.elements.title.value=entry.translation||entry.title;
+   if(entry.layer) form.elements.layer.value=entry.layer;
+   renderCatalogOptions(form);
+  }else if(event.target.value==='custom'){
+   form.elements.code.focus();
+  }
+ }else if(['control-family','control-withdrawn'].includes(event.target.id)){
+  renderCatalogOptions(event.target.form);
+ }else if(event.target.id==='topology-animation'){
+  mapAnimation=event.target.checked;
+  $('topology-wires').innerHTML=mapLinks(mapState(),'editor',mapAnimation);
+ }
+});
+document.addEventListener('dragstart',event=>{
+ const source=event.target.closest('[data-map-type]');
+ if(!source) return;
+ event.dataTransfer.setData('application/x-cloud-component',source.dataset.mapType);
+ event.dataTransfer.effectAllowed='copy';
+});
+document.addEventListener('dragover',event=>{
+ if(event.target.closest('#topology-canvas')&&event.dataTransfer.types.includes('application/x-cloud-component')){
+  event.preventDefault();
+  event.dataTransfer.dropEffect='copy';
+ }
+});
+document.addEventListener('drop',event=>{
+ const svg=event.target.closest('#topology-canvas');
+ const type=event.dataTransfer.getData('application/x-cloud-component');
+ if(!svg||!Object.hasOwn(mapTypes,type)) return;
+ event.preventDefault();
+ const {x,y}=eventMapPoint(svg,event);
+ newMapNode(type,mapPoint(x,y));
+});
+document.addEventListener('pointerdown',event=>{
+ const element=event.target.closest('[data-map-node]');
+ if(!element||event.button!==0||mapConnecting||saving) return;
+ const svg=$('topology-canvas');
+ const node=mapState().nodes.find(item=>item.id===element.dataset.mapNode);
+ const start=eventMapPoint(svg,event);
+ mapDrag={pointer:event.pointerId,element,svg,node,start,point:null};
+ element.setPointerCapture(event.pointerId);
+});
+document.addEventListener('pointermove',event=>{
+ if(mapDrag?.pointer!==event.pointerId) return;
+ const {svg,node,start,element}=mapDrag;
+ const point=eventMapPoint(svg,event);
+ if(!mapDrag.point&&Math.hypot(point.x-start.x,point.y-start.y)<4) return;
+ const position=mapPoint(node.x+point.x-start.x,node.y+point.y-start.y);
+ mapDrag.point=position;
+ element.setAttribute('transform','translate('+position.x+','+position.y+')');
+ const topology=mapState();
+ $('topology-wires').innerHTML=mapLinks({...topology,nodes:topology.nodes.map(item=>item.id===node.id?{...item,...position}:item)},'editor',mapAnimation);
+});
+function endMapDrag(event,cancel){
+ if(mapDrag?.pointer!==event.pointerId) return;
+ const {point,node,element}=mapDrag;
+ mapDrag=null;
+ if(!point) return;
+ if(cancel){redrawMap(node.id);return;}
+ suppressClickElement=element;
+ skipMapClick=performance.now()+300;
+ const topology=mapState();
+ saveMap({...topology,nodes:topology.nodes.map(item=>item.id===node.id?{...item,...point}:item)},node.id,node.id);
+}
+document.addEventListener('pointerup',event=>endMapDrag(event,false));
+document.addEventListener('pointercancel',event=>endMapDrag(event,true));
+document.addEventListener('keydown',event=>{
+ const element=event.target.closest('[data-map-node]');
+ if(!element||saving) return;
+ const nodeID=element.dataset.mapNode;
+ if(['Enter',' '].includes(event.key)){
+  event.preventDefault();
+  selectMapNode(nodeID);
+ }
+ const arrows={ArrowUp:[0,-10],ArrowDown:[0,10],ArrowLeft:[-10,0],ArrowRight:[10,0]};
+ const shift=arrows[event.key];
+ if(shift&&!mapConnecting){
+  event.preventDefault();
+  const topology=mapState();
+  saveMap({...topology,nodes:topology.nodes.map(node=>node.id===nodeID?
+   {...node,...mapPoint(node.x+shift[0],node.y+shift[1])}:node)},nodeID,nodeID);
+ }
+});
+document.addEventListener('submit',event=>{
+ const form=event.target;
+ if(form.id!=='map-node-form'&&!form.matches('[data-map-link]')) return;
+ event.preventDefault();
+ const topology=mapState();
+ if(form.id==='map-node-form'){
+  const name=form.elements.name.value.trim();
+  if(!name){notify('Escribe el nombre del componente.');return;}
+  saveMap({...topology,nodes:topology.nodes.map(node=>node.id===mapSelected?{...node,name,detail:form.elements.detail.value.trim()}:node)});
+ }else{
+  saveMap({...topology,links:topology.links.map(link=>link.id===form.dataset.mapLink?{...link,label:form.elements.label.value.trim()}:link)});
+ }
+});
+
+(async()=>{
+ try{
+  db=await openDatabase();
+  project=(await storedProject())||project;
+ }catch{
+  db=null;
+  $('storage-label').textContent='Almacenamiento no disponible. Exporta el JSON antes de cerrar.';
+ }
+ ready=true;
+ render();
+})();
+</script>
+</body>
+</html>
