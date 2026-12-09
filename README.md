@@ -34,7 +34,7 @@ vehículos y órdenes de trabajo.
 
 ## Publicación
 
-URL prevista del gestor: https://ti3062-15.pages.dev
+URL publicada del gestor: https://ti3062-15-15v.pages.dev
 
 ## Instrucciones de uso
 
@@ -53,3 +53,4 @@ HTML, CSS y JavaScript.
 
 El repositorio no debe contener contraseñas, llaves privadas,
 secretos MFA ni credenciales de acceso a AWS.
+
