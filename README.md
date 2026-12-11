@@ -16,7 +16,7 @@ generando automáticamente un documento técnico en PDF.
 
 ## Caso empresarial
 
-Atacama MotorService utiliza MotorSecure, una aplicación web
+TMO Olivares utiliza MotorSecure, una aplicación web
 desarrollada con Django y MariaDB para gestionar clientes,
 vehículos y órdenes de trabajo.
 
@@ -39,15 +39,25 @@ URL publicada del gestor: https://ti3062-15-15v.pages.dev
 ## Instrucciones de uso
 
 1. Abrir el sistema de gestión.
-2. Importar el archivo data/proyecto-15.json cuando esté disponible.
+2. En un navegador nuevo o sin datos del proyecto, el gestor carga automáticamente `data/proyecto-15.json`. Si la carga falla, utiliza **Importar JSON**.
 3. Consultar o modificar los módulos del proyecto.
 4. Registrar configuraciones y pruebas.
 5. Exportar los datos en formato JSON.
 6. Generar el documento técnico en PDF desde el sistema.
 
+## Persistencia y actualización de los datos publicados
+
+- La copia publicada se carga automáticamente cuando el navegador no tiene datos del proyecto.
+- Si el navegador contiene datos editados, se conservan y no se sobrescriben con la copia publicada.
+- Los cambios se guardan en IndexedDB; no se sincronizan entre navegadores.
+- Para actualizar la copia pública, exporta el JSON, revisa que no contenga información sensible, reemplaza `data/proyecto-15.json` en el repositorio y publica los cambios mediante Git.
+- En un navegador con datos guardados, puedes actualizar manualmente mediante **Importar JSON**. Exporta una copia local antes de reemplazarla.
+- Para probar la carga inicial, abre el sitio publicado en una ventana de incógnito o en un perfil nuevo.
+- Abre el gestor mediante HTTP/HTTPS (Cloudflare Pages o un servidor local), no directamente como archivo `file://`, para permitir la carga automática.
+
 ## Tecnologías del gestor
 
-HTML, CSS y JavaScript.
+HTML, CSS, JavaScript, IndexedDB y JSON.
 
 ## Seguridad
 

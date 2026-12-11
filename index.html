@@ -2395,18 +2395,66 @@ document.addEventListener('submit',event=>{
  }
 });
 
+// Solo los proyectos vacíos pueden inicializarse con la copia publicada.
+// Los registros editados en este navegador siempre tienen prioridad.
+function isEmptyProject(data){
+ if(!data) return true;
+ if(Object.keys(data).some(key=>!['version','topology',...Object.keys(forms),...lists].includes(key))) return false;
+ if(Object.keys(forms).some(key=>Object.keys(data[key]||{}).length)) return false;
+ if(data.topology&&(data.topology.nodes?.length||data.topology.links?.length||data.topology.zones===true)) return false;
+ if(lists.some(key=>key!=='tests'&&data[key]?.length)) return false;
+ if(!Array.isArray(data.tests)) return false;
+ return data.tests.every(row=>{
+  const template=baseTests.find(([code])=>code===row.code);
+  return template&&row.title===template[1]&&row.objective===template[2]&&row.expected===template[3]&&row.state==='Pendiente'&&
+   Object.entries(row).every(([key,value])=>['id','code','title','objective','expected','state'].includes(key)||value===''||value==null);
+ });
+}
+async function loadPublishedProject(){
+ const controller=new AbortController();
+ const timeout=setTimeout(()=>controller.abort(),12000);
+ try{
+  const response=await fetch('./data/proyecto-15.json',{cache:'no-store',signal:controller.signal});
+  if(!response.ok) throw new Error('HTTP '+response.status);
+  const published=fromJSON(await response.json());
+  if(isEmptyProject(published)) throw new Error('El proyecto publicado está vacío.');
+  return published;
+ }finally{clearTimeout(timeout);}
+}
 (async()=>{
+ const storageWarning='Almacenamiento no disponible. Exporta el JSON antes de cerrar.';
+ let message='';
  try{
   db=await openDatabase();
-  project=(await storedProject())||project;
-  const upgraded=ensureExtended(ensureControls(ensureRequirements(ensureBaseTests(ensureParticipants(project)))));
-  if(upgraded!==project) await commit(upgraded);
- }catch{
+  const saved=await storedProject();
+  if(saved) project=saved;
+ }catch(error){
   db=null;
-  $('storage-label').textContent='Almacenamiento no disponible. Exporta el JSON antes de cerrar.';
+  $('storage-label').textContent=storageWarning;
+  console.warn('No se pudo abrir el almacenamiento local:',error);
+ }
+ if(isEmptyProject(project)){
+  try{
+   project=await loadPublishedProject();
+   message='Proyecto cargado automáticamente desde la copia publicada.';
+  }catch(error){
+   console.warn('No se pudo cargar la copia publicada:',error);
+   message='No se pudo cargar el proyecto publicado. Puedes usar Importar JSON.';
+  }
+ }
+ try{
+  const upgraded=ensureExtended(ensureControls(ensureRequirements(ensureBaseTests(ensureParticipants(project)))));
+  project=upgraded;
+  // Conservar la información en memoria aunque falle el guardado local.
+  await commit(project);
+ }catch(error){
+  db=null;
+  $('storage-label').textContent=storageWarning;
+  console.warn('No se pudo actualizar el almacenamiento local:',error);
  }
  ready=true;
  render();
+ if(message) notify(message+(db?'':' '+storageWarning));
 })();
 </script>
 </body>
